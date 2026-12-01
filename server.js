@@ -913,6 +913,10 @@ async function launch(b) {
   if (b.worktree && atRoot) throw new Error('"code" is a folder of many repos, not one repo, so it cannot have its own copy. Pick a specific repo for that.');
   const cwd = atRoot ? ROOT : path.join(ROOT, b.folder);
   const args = ['--bg', '--name', name, '--agent', b.role];
+  const PERMS = ['auto', 'acceptEdits', 'default'];
+  const perm = b.permission === undefined || b.permission === '' ? 'auto' : String(b.permission);
+  if (!PERMS.includes(perm)) throw new Error('Unknown permission mode');
+  args.push('--permission-mode', perm);   // without this every terminal command, git push or gh call stops for approval
   if (useChrome) args.push('--chrome');
   if (b.model) { if (!MODELS.has(b.model)) throw new Error('Unknown model'); args.push('--model', b.model); }
   if (b.worktree) args.push('--worktree', name);

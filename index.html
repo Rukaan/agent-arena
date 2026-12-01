@@ -305,6 +305,7 @@
       <label>Repo<select id="folder" required></select></label>
       <label>Nickname (optional, I pick one if empty)<input id="name" maxlength="40" pattern="[A-Za-z0-9][A-Za-z0-9\-]*" placeholder="auto"></label>
     </div>
+    <label>What it may do on its own<select id="permmode"><option value="auto" selected>Full: edit files, run the terminal, git, push (Auto still blocks risky commands)</option><option value="acceptEdits">Edit files only; asks before commands</option><option value="default">Ask me before everything</option></select></label>
     <div class="pickrow"><span class="lbl">Claude Code models: tap the Pokémon you want (the model decides which one it is)</span>
       <input type="hidden" id="model" value="">
       <div class="tiles" id="modelpick" role="radiogroup" aria-label="Model"></div>
@@ -313,6 +314,7 @@
       <input type="hidden" id="devinmodel" value="">
       <div class="tiles" id="devinpick" role="radiogroup" aria-label="Devin model"></div>
     </div>
+    <label>Quick task (fills the box below, you can edit it)<select id="preset"><option value="">Choose a ready-made job…</option><option value="publish">Publish this repo to a new GitHub repo</option><option value="push">Commit my changes and push</option><option value="mr">Push a branch and open a merge request to dev</option><option value="review">Review my uncommitted changes</option></select></label>
     <label>Task<textarea id="task" required maxlength="4000" placeholder="Describe the job in plain words. Be specific about what 'done' looks like."></textarea></label>
     <label class="check"><input type="checkbox" id="wt"> Work in a separate copy of the repo instead of my local files (off by default: changes go straight into your local repo)</label>
     <label class="check"><input type="checkbox" id="chrome" checked> Let it use my Chrome</label>
@@ -394,7 +396,7 @@
   <div id="askbox" class="askbox" hidden></div>
   <div class="chatlog" id="chatlog"></div>
   <form id="chatform" class="chatform"><input id="chatin" maxlength="2000" placeholder="Ask a follow-up question…" autocomplete="off"><button class="primary" id="chatgo" title="Ask a question about the work (read-only, the agent is not told)">Ask</button><button type="button" id="chattell" title="Send your reply to the agent itself so it continues the task">Tell agent</button></form>
-  <label style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-direction:row">Tell agent model <select id="tellmodel" style="width:auto"><option value="fable" selected>Fable: strongest (default)</option><option value="opus">Opus: deep thinker</option><option value="sonnet">Sonnet: balanced</option><option value="">Keep the model it started with</option></select></label>
+  <label style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-direction:row">Tell agent model <select id="tellmodel" style="width:auto"><option value="" selected>Keep the model it started with</option><option value="fable">Fable: strongest</option><option value="opus">Opus: deep thinker</option><option value="sonnet">Sonnet: balanced</option></select></label>
   <label id="telledit" style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-direction:row">Tell agent permission <select id="tellmode" style="width:auto"><option value="auto" selected>Auto: edits files and runs commands without asking (risky ones still blocked)</option><option value="acceptEdits">Edits files only; asks before commands</option><option value="">Ask me for everything</option></select></label>
 </dialog>
 <dialog id="movedlg">
@@ -567,7 +569,7 @@ function buildModelPicker(){
     const im = monImg(sp.id, sp.e); const n = document.createElement('b'); n.textContent = label; const sm = document.createElement('small'); sm.textContent = note;
     b.append(im, n, sm); b.onclick = () => pickModel(val); return b;
   }));
-  pickModel('fable');
+  pickModel('');
 }
 buildModelPicker();
 
@@ -1065,6 +1067,15 @@ $('chatform').addEventListener('submit', async ev => {
   try { await api('/api/chat', {method:'POST', body: JSON.stringify({id: card.id, message: text})}); $('chatin').value = ''; chatShown = ''; await chatPoll(card); }
   catch(e){ const d = bubble('agent', '⚠ ' + e.message); d.classList.add('err'); setTalkState(); $('chatin').focus(); }
 });
+
+/* ---------------- ready-made end-to-end jobs ---------------- */
+const PRESETS = {
+  publish: {chrome: true, text: () => `Publish the repo "${$('folder').value}" to GitHub. Do the whole chain yourself in the terminal: check git status and remotes; if it is not a git repo, git init -b main, add a .gitignore for secrets, logs and local state files, and commit. Scan for secrets first and stop if you find any. Then create a new GitHub repo named "${$('folder').value}" under my account (use gh if it is signed in; if not, create it through the GitHub website in Chrome, where I am signed in: open only a tab you create yourself, close it afterwards, never type passwords). Add it as origin with the SSH URL (SSH to GitHub already works) and push main with upstream tracking. Visibility: PRIVATE (edit this word to PUBLIC if you want it public). Verify with git ls-remote origin and report the URL. If one step cannot be done, finish the others and name the single missing step.`},
+  push: {chrome: false, text: () => `In "${$('folder').value}": show git status and the diff, commit my changes in small logical commits with clear messages, and push the current branch to its remote with upstream tracking. Never push to main, master or dev directly: if on one of those, create a branch first. Report what was pushed.`},
+  mr: {chrome: false, text: () => `In "${$('folder').value}": create a branch from the latest origin/dev, commit my changes, push it, and open a merge request to dev with a clear description (use glab for GitLab, gh for GitHub). Before pushing to an existing branch confirm its MR is still open. Report the MR link.`},
+  review: {chrome: false, text: () => `Review the uncommitted changes in "${$('folder').value}" for bugs, security problems and missing tests. Do not change files. Report findings, most serious first.`}
+};
+$('preset').onchange = () => { const p = PRESETS[$('preset').value]; if (!p) return; $('task').value = p.text(); $('chrome').checked = p.chrome; if (typeof syncChrome === 'function') syncChrome(); };
 /* ---------------- skill moves ---------------- */
 let moveCtx = null;
 function openMove(card, i, pre){
@@ -1286,7 +1297,7 @@ $('form').addEventListener('submit', async ev => {
   ev.preventDefault();
   const msg = $('msgout'); msg.className = ''; msg.textContent = 'Sending out…'; $('go').disabled = true;
   try{
-    await api('/api/launch', {method:'POST', body: JSON.stringify({role:$('role').value, model:$('model').value, folder:$('folder').value, name:$('name').value.trim(), task:$('task').value, worktree:$('wt').checked, chrome:$('chrome').checked, autopilot:$('auto').checked, rounds:Number($('rounds').value), autoEdit:$('autoedit').checked, devinMode:$('devinmode').value, devinModel:$('devinmodel').value})});
+    await api('/api/launch', {method:'POST', body: JSON.stringify({role:$('role').value, model:$('model').value, permission:$('permmode').value, folder:$('folder').value, name:$('name').value.trim(), task:$('task').value, worktree:$('wt').checked, chrome:$('chrome').checked, autopilot:$('auto').checked, rounds:Number($('rounds').value), autoEdit:$('autoedit').checked, devinMode:$('devinmode').value, devinModel:$('devinmodel').value})});
     msg.className = 'ok'; msg.textContent = 'Go! It is on the team now.'; $('name').value = ''; $('task').value = '';
     $('senddlg').close(); refresh();
   }catch(e){ msg.className = 'err'; msg.textContent = e.message; }

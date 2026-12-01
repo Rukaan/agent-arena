@@ -4,3 +4,11 @@
 .chains.json
 .devin-jobs/
 node_modules/
+.env
+.env.*
+*.pem
+*.key
+*.log
+npm-debug.log*
+.devin-jobs/
+*.pokegent-backup
