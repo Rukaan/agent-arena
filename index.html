@@ -872,7 +872,8 @@ function sync(card, s, isNew){
   card.when.textContent = ago(s.updatedAt || s.createdAt);
   { const it = String(s.intent || ''), t = it.includes('\n\nTask: ') ? it.split('\n\nTask: ').slice(1).join('\n\nTask: ') : it; card.taskEl.textContent = t.trim().slice(0, 1500) || '(no task text)'; }
   tickClock(card);
-  card.stopBtn.disabled = !(k === 'working' || k === 'needs');
+  card.stopBtn.disabled = false;   // Return works on every card; on a finished one it is a harmless no-op
+  card.stopBtn.title = (k === 'working' || k === 'needs') ? 'Call it back to its ball: stops the agent, what it found is kept' : 'Already finished: nothing is running, so this just makes sure it is stopped';
   applyChain(card);
   if (k === 'done' && !card.recAsked && !s.chain && (prev === 'working' || Date.now() - new Date(s.updatedAt || 0) < 30 * 60 * 1000)){ card.recAsked = true; requestReco(card); }
   const level = Math.min(100, 5 + Math.floor((s.tokens || 0) / 400));

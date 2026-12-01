@@ -1004,7 +1004,7 @@ const server = http.createServer(async (req, res) => {
         const [code, payload] = await release(id, discard === true);
         return send(res, code, payload);
       }
-      await stopJob(id);
+      try { await stopJob(id); } catch (e) { if (!/not found|no such|unknown|not running|already|finished|stopped|exit/i.test(String(e.message))) throw e; }   // stopping something that already ended is fine
       return send(res, 200, { ok: true });
     }
     return send(res, 404, { error: 'not found' });
