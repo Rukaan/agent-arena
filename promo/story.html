@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Pokegent Arena story</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1920px;background:#0a0c14;overflow:hidden;font-family:-apple-system,"SF Pro Display","Helvetica Neue",Helvetica,Arial,sans-serif;color:#eef0f6}
+  #stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:radial-gradient(120% 70% at 50% 18%,#26306b 0%,#141a3d 38%,#0a0c14 78%)}
+  #glow{position:absolute;left:50%;top:44%;width:1300px;height:1300px;margin:-650px 0 0 -650px;border-radius:50%;background:radial-gradient(circle,rgba(255,203,5,.16),transparent 62%)}
+  .star{position:absolute;border-radius:50%;background:#fff}
+  .abs{position:absolute}
+  svg{display:block}
+
+  /* captions */
+  #cap{position:absolute;left:0;right:0;top:275px;text-align:center;font-weight:900;font-size:62px;letter-spacing:.5px;text-shadow:0 4px 0 rgba(0,0,0,.45);padding:0 60px;line-height:1.1}
+  #cap b{color:#ffcb05}
+
+  /* scene 1 + 7 */
+  .ballwrap{position:absolute;left:50%;width:380px;height:380px;margin-left:-190px}
+  .title{position:absolute;left:0;right:0;text-align:center;font-weight:900;line-height:.95;-webkit-text-stroke:10px #1b2160;paint-order:stroke fill;text-shadow:0 12px 0 rgba(0,0,0,.4)}
+  .title .a{display:block;font-size:172px;color:#ffcb05}
+  .title .b{display:block;font-size:172px;color:#fff;letter-spacing:6px}
+  .sub{position:absolute;left:0;right:0;text-align:center;font-size:58px;font-weight:700;line-height:1.25;color:#dfe4ff}
+  .chip{display:inline-block;font-size:34px;font-weight:800;padding:10px 26px;border-radius:99px;background:rgba(255,255,255,.12);border:3px solid rgba(255,255,255,.35);margin:6px}
+
+  /* scene 2 */
+  .s2h{position:absolute;left:0;right:0;top:290px;text-align:center;font-size:84px;font-weight:900;text-shadow:0 5px 0 rgba(0,0,0,.45)}
+  .s2s{position:absolute;left:0;right:0;top:400px;text-align:center;font-size:42px;color:#b9c2ff;font-weight:600}
+  .tile{position:absolute;width:290px;height:318px;border-radius:30px;background:#232838;border:6px solid #2f3548;display:flex;flex-direction:column;align-items:center;padding-top:14px}
+  .tile img{width:190px;height:190px;object-fit:contain}
+  .tile b{font-size:42px;margin-top:2px}
+  .tile small{font-size:27px;color:#9aa3bd}
+  .tile.on{border-color:#ffcb05;background:rgba(255,203,5,.16);box-shadow:0 0 0 4px rgba(255,203,5,.3),0 0 50px rgba(255,203,5,.55)}
+  .field{position:absolute;left:90px;width:900px;height:190px;border-radius:30px;background:#1b1f2b;border:5px solid #2f3548;padding:22px 34px}
+  .field .l{font-size:30px;color:#9aa3bd}
+  .field .t{font-size:44px;font-weight:600;margin-top:10px;line-height:1.2}
+  .caret{display:inline-block;width:5px;height:44px;background:#ffcb05;vertical-align:-6px;margin-left:3px}
+  .sendbtn{position:absolute;left:50%;width:640px;height:132px;margin-left:-320px;border-radius:99px;background:#ffcb05;border:6px solid rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;gap:26px;font-size:62px;font-weight:900;color:#1b1b1b;box-shadow:0 8px 0 rgba(0,0,0,.3)}
+  .sendbtn svg{width:84px;height:84px}
+
+  /* battle card (all sizes in "app px", the card is scaled up as a whole) */
+  #view{position:absolute;left:0;top:470px;width:1080px;height:1120px;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 28px,#000 calc(100% - 28px),transparent 100%)}
+  #card{position:absolute;left:0;top:0;width:340px;transform-origin:0 0;background:#1b1f2b;border:2px solid #2f3548;border-radius:18px;padding:10px}
+  .scene{position:relative;height:196px;border-radius:12px;overflow:hidden}
+  .scene::before{content:'';position:absolute;inset:0;z-index:0}
+  .plat{position:absolute;border-radius:50%;background:rgba(110,70,20,.3);z-index:1}
+  .plat.e{width:104px;height:24px;right:6%;top:108px}
+  .plat.p{width:128px;height:30px;left:3%;bottom:6px}
+  .mon{position:absolute;z-index:2}
+  .mon img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 3px rgba(0,0,0,.3))}
+  .mon.e{width:70px;height:70px;right:11%;top:46px}
+  .mon.p{width:104px;height:104px;left:8%;bottom:14px}
+  .mon.p img{transform:scaleX(-1)}
+  .hpbox{position:absolute;z-index:3;background:rgba(255,255,255,.92);color:#1b2030;border:2px solid #39425c;border-radius:8px;padding:3px 8px 5px;font-size:11px;font-weight:700;min-width:128px}
+  .hpbox.e{right:8px;top:6px}.hpbox.p{left:8px;top:40px}
+  .hpbox .row{display:flex;justify-content:space-between;gap:8px}
+  .hpbox .tag{font-weight:500;opacity:.65;font-size:10px}
+  .bar{height:6px;background:#3b4258;border-radius:5px;overflow:hidden;margin-top:3px}
+  .bar i{display:block;height:100%}
+  .banner{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);z-index:4;display:flex;flex-direction:column;align-items:center;gap:4px}
+  .pill{display:inline-block;font:800 15px/1 -apple-system,sans-serif;letter-spacing:.4px;text-transform:uppercase;padding:6px 14px;border-radius:8px;color:#fff;border:2px solid #fff;text-shadow:0 1px 0 rgba(0,0,0,.35);box-shadow:0 2px 0 rgba(0,0,0,.3)}
+  .when{font-size:11px;font-weight:700;color:#fff;background:rgba(20,30,50,.6);border-radius:6px;padding:1px 7px}
+  .nextchip{font:900 11px -apple-system,sans-serif;letter-spacing:.7px;text-transform:uppercase;padding:3px 10px;border-radius:99px;background:#ffcb05;color:#1b1b1b;border:2px solid #fff;box-shadow:0 0 12px rgba(255,203,5,.95)}
+  .fxl{position:absolute;inset:0;z-index:6;overflow:hidden}
+  .fx{position:absolute}
+  .msg{margin:8px 0 6px;background:#1d2236;color:#fff;border:3px solid #c9ced9;border-radius:10px;padding:8px 12px;min-height:66px;font:600 14px/1.35 ui-monospace,Menlo,monospace}
+  .msg .l2{display:block;color:#aab4d4;font-weight:400;font-size:12px;margin-top:3px}
+  .reco{margin:0 2px 10px;border-radius:10px;padding:10px 12px;border:2px solid #ffcb05;background:linear-gradient(135deg,rgba(255,203,5,.24),rgba(255,140,0,.2))}
+  .rhead{font-weight:900;font-size:12px;letter-spacing:1.1px;text-transform:uppercase;color:#ffcb05;margin-bottom:2px}
+  .recbtn{display:block;text-align:left;border-radius:10px;padding:10px 13px;margin-top:7px;color:#10131c}
+  .recbtn b{font-size:15px;font-weight:900}
+  .recbtn small{display:block;font-weight:500;font-size:12px;line-height:1.3;margin-top:3px;opacity:.88}
+  .btns{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:8px;margin:8px 0 6px}
+  .bt{border-radius:10px;padding:9px 6px;font-weight:700;font-size:13.5px;white-space:nowrap;text-align:center;background:#232838;border:1px solid #2f3548;color:#eef0f6}
+  .bt.talk{background:#ffcb05;color:#1b1b1b;border-color:#ffcb05}
+  .bt svg{display:inline-block;width:20px;height:20px;vertical-align:-5px;margin-right:6px}
+  .btnote{font:600 12.5px/1.3 ui-monospace,Menlo,monospace;color:#ffcb05;text-align:center;min-height:17px;margin-bottom:8px}
+  .mvcap{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#9aa3bd;margin:0 2px 5px}
+  .moves{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .mv{position:relative;border-radius:8px;padding:6px 8px;font-size:12.5px;font-weight:700;color:#10131c}
+  .mv small{display:block;font-weight:500;font-size:10.5px;opacity:.75}
+  .mv .star{position:absolute;top:-9px;right:6px;background:#ffcb05;color:#1b1b1b;font-size:10px;font-weight:800;padding:1px 7px;border-radius:99px}
+  #log{position:absolute;left:112px;top:1290px;width:856px;padding:20px 36px 24px;border-radius:30px;background:#1b1f2b;border:5px solid #2f3548;font-size:38px;font-weight:700;line-height:1.4}
+  #log .h{font-size:24px;letter-spacing:3px;text-transform:uppercase;color:#9aa3bd;margin-bottom:4px}
+  #log .ln{white-space:nowrap}
+
+  /* pokedex */
+  #dex{position:absolute;left:50%;top:560px;width:440px;margin-left:-220px;transform-origin:50% 0}
+  .shell{background:linear-gradient(160deg,#ee4444,#b3201f);border:4px solid #6f0f10;border-radius:20px;padding:12px 14px 14px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+  .dextop{display:flex;align-items:center;gap:8px;margin:0 2px 10px}
+  .lens{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#bff3ff,#2aa6e0 45%,#0b5d8c);border:4px solid #fff;box-shadow:0 0 0 3px #6f0f10,0 0 14px #6fd3ff;margin-right:6px}
+  .led{width:12px;height:12px;border-radius:50%;border:2px solid #6f0f10}
+  .dextitle{margin-left:auto;font:900 15px -apple-system,sans-serif;letter-spacing:2px;color:#ffe7e7}
+  .screen{background:#cfeedd;color:#12332a;border:5px solid #3a3f4a;border-radius:10px;padding:12px 14px;height:330px;overflow:hidden;box-shadow:inset 0 0 18px rgba(0,60,40,.35)}
+  .dexno{font:800 12px ui-monospace,Menlo,monospace;letter-spacing:1px;color:#1f5d49;border-bottom:2px solid #8fc7aa;padding-bottom:5px;margin-bottom:8px;text-transform:uppercase}
+  .screen p{font-size:13.5px;line-height:1.4;margin:6px 0}
+  .mini{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .mini div{width:calc(50% - 3px);background:rgba(255,255,255,.55);border:1px solid #8fc7aa;border-radius:10px;padding:4px 8px;display:flex;gap:8px;align-items:center;font-size:12px}
+  .mini img{width:44px;height:44px;object-fit:contain}
+  .mini b{font-size:13px;display:block}
+  .screen li{font-size:13.5px;line-height:1.4;margin:6px 0 6px 18px}
+  .dots{display:flex;gap:9px;justify-content:center;margin-top:12px}
+  .dots i{width:14px;height:14px;border-radius:50%;background:#7f1a1a;border:2px solid #4b0b0b}
+
+  #flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:50;pointer-events:none}
+</style></head>
+<body>
+<div id="stage">
+  <div id="glow"></div>
+  <div id="stars"></div>
+  <div id="cap"></div>
+
+  <!-- scene 1 : intro -->
+  <div id="s1" class="abs" style="inset:0">
+    <div id="ball1" class="ballwrap" style="top:400px"></div>
+    <div id="title1" class="title" style="top:850px"><span class="a">POKEGENT</span><span class="b">ARENA</span></div>
+    <div id="sub1" class="sub" style="top:1230px">Your AI coding agents,<br>as Pokémon.</div>
+    <div id="chips1" class="sub" style="top:1450px"><span class="chip">Real Claude Code</span><span class="chip">Runs on your laptop</span></div>
+  </div>
+
+  <!-- scene 2 : pick -->
+  <div id="s2" class="abs" style="inset:0">
+    <div class="s2h">Pick your Pokémon</div>
+    <div class="s2s">The model decides who comes out</div>
+    <div id="tiles"></div>
+    <div id="field" class="field"><div class="l">Task</div><div class="t" id="fieldtxt"></div></div>
+    <div id="sendbtn" class="sendbtn"><span id="sendball"></span>Send out!</div>
+  </div>
+
+  <!-- scenes 3-5 : battle card -->
+  <div id="view">
+    <div id="card">
+      <div class="scene" id="scene">
+        <div class="plat e"></div><div class="plat p"></div>
+        <div class="mon e" id="enemy"><img src="assets/132.png"></div>
+        <div class="mon p" id="player"><img src="assets/448.png"></div>
+        <div class="hpbox e"><div class="row"><span>FIX-LOGIN-CHECK</span><span class="tag">TASK</span></div><div class="bar"><i id="hp"></i></div></div>
+        <div class="hpbox p"><div class="row"><span>LUCARIO</span><span id="lv">Lv.7</span></div><div class="bar"><i id="xp" style="background:#4aa8ff"></i></div></div>
+        <div class="banner"><span class="pill" id="pill"></span><span class="when" id="when"></span><span class="nextchip" id="chip">★ Next move ready</span></div>
+        <div class="fxl" id="fxl"></div>
+      </div>
+      <div class="msg"><span id="l1"></span><span class="l2" id="l2"></span></div>
+      <div class="reco" id="reco">
+        <div class="rhead">★ Recommended next move for Lucario</div>
+        <div class="recbtn" style="background:#d5dde8"><b>Flash Cannon  ·  Code review</b><small>The fix is uncommitted: have it reviewed before you ship it.</small></div>
+        <div class="recbtn" style="background:linear-gradient(135deg,#ffe9a6,#ffc94d)"><b>TM · Nasty Plot  ·  my-deploy-skill</b><small>One of your own skills, hidden behind a Pokémon move.</small></div>
+      </div>
+      <div class="btns" id="btns"></div>
+      <div class="btnnote btnote" id="btnote"></div>
+      <div id="mvwrap"><div class="mvcap">Moves · each runs a real Claude skill</div>
+        <div class="moves">
+          <div class="mv" style="background:#4aa8ff">Aura Sphere<small>🔎 Security scan</small></div>
+          <div class="mv" style="background:#ff7a45">Close Combat<small>✏️ Simplify</small></div>
+          <div class="mv" id="mvrec" style="background:#d5dde8;outline:3px solid #ffcb05">Flash Cannon<small>▶ Code review</small><span class="star">★ Recommended</span></div>
+          <div class="mv" style="background:#c78bff">Calm Mind<small>💭 Draft CLAUDE.md</small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="log"></div>
+
+  <!-- scene 6 : pokedex -->
+  <div id="s6" class="abs" style="inset:0">
+    <div id="dex">
+      <div class="shell">
+        <div class="dextop"><span class="lens"></span><i class="led" style="background:#ff6b6b"></i><i class="led" style="background:#ffd84a"></i><i class="led" style="background:#59e08a"></i><span class="dextitle">POKÉDEX</span></div>
+        <div class="screen"><div class="dexno" id="dexno"></div><div id="dexbody"></div></div>
+        <div class="dots"><i id="d1" style="background:#ffd84a"></i><i id="d2"></i><i id="d3"></i><i id="d4"></i></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- scene 7 : outro -->
+  <div id="s7" class="abs" style="inset:0">
+    <div id="ball7" class="ballwrap" style="top:430px;width:300px;height:300px;margin-left:-150px"></div>
+    <div id="title7" class="title" style="top:780px"><span class="a" style="font-size:150px">POKEGENT</span><span class="b" style="font-size:150px">ARENA</span></div>
+    <div id="sub7" class="sub" style="top:1110px;font-size:60px">Real agents. Real code.<br><b style="color:#ffcb05">Pokémon style.</b></div>
+    <div id="chips7" class="sub" style="top:1390px"><span class="chip">Built with Claude Code</span></div>
+  </div>
+  <div id="flash"></div>
+</div>
+
+<script>
+const BALL='<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#222" stroke-width="6"/><path d="M4 50a46 46 0 0 1 92 0z" fill="#ee4b4b" stroke="#222" stroke-width="6" stroke-linejoin="round"/><path d="M22 36a32 32 0 0 1 20-14" stroke="#fff" stroke-width="5" fill="none" opacity=".55" stroke-linecap="round"/><path d="M4 50h92" stroke="#222" stroke-width="8"/><circle cx="50" cy="50" r="15" fill="#fff" stroke="#222" stroke-width="6"/><circle cx="50" cy="50" r="6" fill="#e6e6e6" stroke="#222" stroke-width="2"/></svg>';
+const CENTER='<svg viewBox="0 0 32 32"><path d="M3 14 16 5l13 9z" fill="#ee4b6a" stroke="#222" stroke-width="2" stroke-linejoin="round"/><rect x="6" y="14" width="20" height="13" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="16" cy="20" r="4.6" fill="#fff" stroke="#222" stroke-width="2"/><path d="M11.4 20a4.6 4.6 0 0 1 9.2 0z" fill="#ee4b4b"/><path d="M11.4 20h9.2" stroke="#222" stroke-width="2"/></svg>';
+const RETURN='<svg viewBox="0 0 36 32"><path d="M1 16 18 8v16z" fill="#ff5a5a" opacity=".9"/><circle cx="24" cy="16" r="10" fill="#fff" stroke="#222" stroke-width="2.5"/><path d="M14 16a10 10 0 0 1 20 0z" fill="#ee4b4b" stroke="#222" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 16h20" stroke="#222" stroke-width="3"/><circle cx="24" cy="16" r="3.4" fill="#fff" stroke="#222" stroke-width="2"/></svg>';
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const seg=(t,a,b)=>clamp((t-a)/(b-a));
+const eo=x=>1-Math.pow(1-x,3);
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const eb=x=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const lerp=(a,b,x)=>a+(b-a)*x;
+const vis=(t,a,b,f=.3)=>Math.min(seg(t,a,a+f),1-seg(t,b-f,b));
+
+// ---------- static build ----------
+$('ball1').innerHTML=BALL; $('ball7').innerHTML=BALL; $('sendball').innerHTML=BALL;
+$('btns').innerHTML='<div class="bt talk" id="b1">'+CENTER+'Talk</div><div class="bt" id="b2" style="opacity:.55">'+RETURN+'Return</div><div class="bt" id="b3">👟 Run</div>';
+let st=''; for(let i=0;i<46;i++){const x=(Math.sin(i*91.7)*.5+.5)*1080,y=(Math.sin(i*53.3+2)*.5+.5)*1920,s=2+((i*7)%4);st+=`<i class="star" data-i="${i}" style="left:${x}px;top:${y}px;width:${s}px;height:${s}px"></i>`;}
+$('stars').innerHTML=st; const stars=[...document.querySelectorAll('.star[data-i]')];
+const TILES=[['assets/133.png','Role\'s default','their own model',90,520],['assets/25.png','Haiku','fast, cheapest',395,520],['assets/448.png','Sonnet','balanced',700,520],['assets/150.png','Opus','deepest thinker',245,870],['assets/493.png','Fable','strongest, priciest',545,870]];
+$('tiles').innerHTML=TILES.map((t,i)=>`<div class="tile" id="tile${i}" style="left:${t[3]}px;top:${t[4]}px"><img src="${t[0]}"><b>${t[1]}</b><small>${t[2]}</small></div>`).join('');
+for(let i=0;i<14;i++){const d=document.createElement('div');d.className='fx';d.id='sp'+i;d.style.cssText='width:8px;height:8px;border-radius:50%;opacity:0';$('fxl').appendChild(d);}
+const orb=document.createElement('div');orb.className='fx';orb.id='orb';orb.style.cssText='width:30px;height:30px;border-radius:50%;opacity:0;margin:-15px 0 0 -15px';$('fxl').appendChild(orb);
+const beam=document.createElement('div');beam.className='fx';beam.id='beam';beam.style.cssText='height:16px;border-radius:8px;opacity:0;transform-origin:0 50%';$('fxl').appendChild(beam);
+const flashfx=document.createElement('div');flashfx.className='fx';flashfx.id='sflash';flashfx.style.cssText='inset:0;opacity:0';$('fxl').appendChild(flashfx);
+$('scene').style.background='linear-gradient(180deg,#ffb066,#ffe6bd 56%,#ebbf74 56%,#c99a4e)';
+
+const PX=77.3,PY=130,EX=246.2,EY=81;   // sprite centres inside the 316 x 196 scene
+const HITS=[[8.75,'#4aa8ff'],[9.95,'#ff7a45'],[11.45,'#d5dde8'],[12.2,'#ffffff']];
+const HP=[[7.2,100],[8.75,100],[9.0,78],[9.95,78],[10.2,52],[11.45,52],[11.7,20],[12.2,20],[12.5,0]];
+function hpAt(t){for(let i=0;i<HP.length-1;i++){const a=HP[i],b=HP[i+1];if(t>=a[0]&&t<=b[0])return lerp(a[1],b[1],eio(seg(t,a[0],b[0])));}return t<HP[0][0]?100:0;}
+const TXT=[[7.3,'Go! Lucario!','▸ starting…'],[8.0,'Lucario used Aura Sphere!','▸ Reading LoginController.java'],[9.5,'Lucario used Close Combat!','▸ Editing LoginController.java'],[10.8,'Lucario used Flash Cannon!','▸ Running the tests'],[13.15,'The wild Ditto fainted! Lucario gained 1,561 Exp. Points!','▸ login check added; all tests pass']];
+const LOG=[[8.1,'🔎 Reading LoginController.java'],[9.6,'✏️ Editing LoginController.java'],[10.9,'▶ Running the tests'],[12.4,'✅ All tests pass']];
+const CAPS=[[7.3,13.0,'Every agent <b>battles</b> its task'],[13.0,16.3,'Then it <b>recommends</b> your next move'],[16.3,19.4,'Talk · Return · Run'],[19.4,21.9,'Your built-in <b>Pokédex</b>']];
+const NOTES=[[16.7,17.4,'Talk: chat with your agent'],[17.4,18.1,'Return: call it back to its ball'],[18.1,18.9,'Run: flee the battle']];
+
+function spark(i,x,y,vx,vy,age,life,color,size){const e=$('sp'+i);if(age<0||age>life){e.style.opacity=0;return;}const u=age/life;e.style.opacity=1-u;e.style.background=color;e.style.boxShadow='0 0 8px '+color;const s=size*(1-u*.5);e.style.width=e.style.height=s+'px';e.style.left=(x+vx*eo(u)-s/2)+'px';e.style.top=(y+vy*eo(u)-s/2)+'px';}
+
+function render(t){
+  // background
+  stars.forEach((s,i)=>{s.style.opacity=.25+.6*(.5+.5*Math.sin(t*2+i*1.7));});
+  $('glow').style.opacity=.7+.3*Math.sin(t*1.5);
+
+  // ---- scene 1 intro
+  const v1=vis(t,0,3.4,.01)*(1-seg(t,3.0,3.4));
+  $('s1').style.opacity=v1;
+  const drop=eo(seg(t,0,.9)); let by=lerp(-520,0,drop); if(t>.9&&t<1.25){by=-Math.abs(Math.sin((t-.9)*9))*70*(1-seg(t,.9,1.25));}
+  $('ball1').style.transform=`translateY(${by}px) rotate(${(1-drop)*-540+Math.sin(t*3)*3}deg) scale(${1+.18*Math.sin(clamp((t-1.25)/.3,0,1)*Math.PI)})`;
+  $('title1').style.opacity=seg(t,1.3,1.55);$('title1').style.transform=`scale(${.6+.4*eb(seg(t,1.3,1.9))})`;
+  $('sub1').style.opacity=seg(t,1.95,2.3);$('sub1').style.transform=`translateY(${(1-eo(seg(t,1.95,2.4)))*40}px)`;
+  $('chips1').style.opacity=seg(t,2.45,2.8);
+
+  // ---- scene 2 pick
+  $('s2').style.opacity=vis(t,3.15,7.3,.3);
+  TILES.forEach((_,i)=>{const e=$('tile'+i),u=seg(t,3.6+i*.12,4.2+i*.12);e.style.opacity=clamp(u*2);e.style.transform=`scale(${eb(u)})`;e.classList.remove('on');});
+  let sel=-1; if(t>4.6)sel=1; if(t>5.2)sel=2; if(t>5.8)sel=3; if(t>6.35)sel=2;
+  if(sel>=0){const e=$('tile'+sel);e.classList.add('on');const pop=sel===2&&t>6.35?1+.07*Math.sin(clamp((t-6.35)/.3,0,1)*Math.PI):1;e.style.transform=`scale(${pop*1.04})`;}
+  const f=$('field');f.style.top='1230px';f.style.opacity=seg(t,5.5,5.8);f.style.transform=`translateY(${(1-eo(seg(t,5.5,5.9)))*40}px)`;
+  const task='Add input validation to the login handler'; const n=Math.floor(clamp((t-5.8)/1.05)*task.length);
+  $('fieldtxt').innerHTML=task.slice(0,n)+(t<6.95?'<span class="caret"></span>':'');
+  const sb=$('sendbtn');sb.style.top='1470px';sb.style.opacity=seg(t,6.2,6.5);const press=seg(t,6.85,6.95)*(1-seg(t,6.95,7.1));sb.style.transform=`translateY(${(1-eo(seg(t,6.2,6.6)))*50}px) scale(${1-.07*press})`;sb.style.boxShadow=press>0?'0 0 60px rgba(255,203,5,.9)':'0 8px 0 rgba(0,0,0,.3)';
+
+  // transition flash
+  $('flash').style.opacity=.95*Math.max(seg(t,7.0,7.12)*(1-seg(t,7.12,7.45)), 0);
+
+  // ---- battle card
+  const cv=vis(t,7.15,19.75,.35);
+  $('view').style.opacity=cv; $('cap').style.opacity=1;
+  const cap=CAPS.find(c=>t>=c[0]&&t<c[1]); const capA=cap?Math.min(seg(t,cap[0],cap[0]+.3),1-seg(t,cap[1]-.3,cap[1])):0;
+  $('cap').innerHTML=cap?cap[2]:''; $('cap').style.opacity=capA; $('cap').style.transform=`translateY(${(1-capA)*16}px)`;
+  const sc=2.55,x0=(1080-340*sc)/2; const scroll=eio(seg(t,14.3,14.9))*80+eio(seg(t,16.2,16.95))*210;
+  $('card').style.transform=`translate(${x0}px,${-scroll*sc}px) scale(${sc})`;
+  // sections
+  const showReco=t>=14.4, showBtns=t>=16.3, showMv=t>=18.3;
+  $('reco').style.display=showReco?'block':'none';
+  const r=seg(t,14.4,14.9);$('reco').style.opacity=r;$('reco').style.transform=`translateY(${(1-eo(r))*26}px)`;
+  const pulse=.5+.5*Math.sin(t*5);$('reco').style.boxShadow=`0 0 0 ${2+pulse*2}px rgba(255,203,5,${.2+.1*pulse}),0 0 ${12+pulse*14}px rgba(255,203,5,${.45+.35*pulse})`;
+  $('btns').style.display=showBtns?'grid':'none';$('btnote').style.display=showBtns?'block':'none';
+  const bo=seg(t,16.3,16.7);$('btns').style.opacity=bo;$('btns').style.transform=`translateY(${(1-eo(bo))*20}px)`;
+  [['b1',16.7,17.4],['b2',17.4,18.1],['b3',18.1,18.9]].forEach(([id,a,b])=>{const e=$(id),on=t>=a&&t<b,k=on?Math.sin(seg(t,a,b)*Math.PI):0;e.style.transform=`scale(${1+.12*Math.min(1,k*2)})`;e.style.boxShadow=on?`0 0 0 3px #ffcb05,0 0 ${10+10*k}px rgba(255,203,5,.9)`:'none';e.style.opacity=(id==='b2'&&!on)?.55:1;});
+  const note=NOTES.find(n=>t>=n[0]&&t<n[1]);$('btnote').textContent=note?note[2]:'';
+  $('mvwrap').style.display=showMv?'block':'none';const mo=seg(t,18.3,18.7);$('mvwrap').style.opacity=mo;$('mvwrap').style.transform=`translateY(${(1-eo(mo))*20}px)`;
+  $('mvrec').style.boxShadow=`0 0 ${10+10*pulse}px rgba(255,203,5,${.5+.4*pulse})`;
+
+  // card entrance + state
+  const ce=eo(seg(t,7.15,7.7));$('view').style.transform=`translateY(${(1-ce)*60}px)`;
+  const done=t>=13.05; $('card').style.borderColor=done?'#3ecf8e':'#3b7bff';
+  // text box
+  const ph=[...TXT].reverse().find(p=>t>=p[0]);
+  if(ph){const n1=Math.floor((t-ph[0])*38);$('l1').textContent=ph[1].slice(0,Math.max(0,n1));$('l2').textContent=(t-ph[0]>.2)?ph[2]:'';}
+  // banner
+  const pill=$('pill');
+  if(!done){pill.textContent='Battling…';pill.style.background='#3b7bff';pill.style.fontSize='15px';pill.style.transform='scale(1)';$('when').textContent='just now';$('chip').style.display='none';}
+  else{pill.textContent='Victory!';pill.style.background='#2fbf71';pill.style.fontSize='22px';pill.style.padding='8px 20px';pill.style.transform=`scale(${eb(seg(t,13.05,13.5))})`;$('when').textContent='just now';$('chip').style.display=t>=14.4?'inline-block':'none';$('chip').style.transform=`scale(${1+.08*Math.sin(t*5)})`;}
+  // sprites
+  const bob=Math.sin(t*(done?4.5:6))*(done?-9:-4);let px=0,py=bob;
+  const lu=seg(t,9.6,10.2);if(lu>0&&lu<1){const a=lu<.45?eio(lu/.45):lu<.55?1:1-eio((lu-.55)/.45);px=(EX-PX)*.72*a;py+=(EY-PY)*.72*a;}
+  const tera=done&&t<15.2?`drop-shadow(0 0 ${10+6*Math.sin(t*8)}px #fff) hue-rotate(${(t-13.05)*260}deg) brightness(1.3)`:'none';
+  $('player').style.transform=`translate(${px}px,${py}px)`;$('player').style.filter=tera;
+  let ex=0,eb2=1;for(const [ht] of HITS){const d=t-ht;if(d>0&&d<.45){ex+=Math.sin(d*70)*9*(1-d/.45);eb2=Math.max(eb2,1+1.4*(1-d/.45));}}
+  const fa=seg(t,12.45,13.0);$('enemy').style.transform=`translate(${ex}px,${Math.sin(t*3)*-3+fa*34}px) scale(${1-fa*.2})`;$('enemy').style.opacity=1-fa;$('enemy').style.filter=`brightness(${eb2})`;
+  // hp + xp
+  $('hp').style.width=hpAt(t)+'%';const hp=hpAt(t);$('hp').style.background=hp>50?'#3ecf8e':hp>20?'#ffcb05':'#ee4b4b';
+  $('xp').style.width=(20+seg(t,7.2,13.4)*72)+'%';$('lv').textContent=t>=13.4?'Lv.8':'Lv.7';
+  // fx: orb
+  const o=$('orb'),ou=seg(t,8.2,8.75);if(ou>0&&ou<1){o.style.opacity=1;o.style.left=lerp(PX,EX,eo(ou))+'px';o.style.top=lerp(PY,EY,eo(ou))+'px';o.style.background='radial-gradient(circle at 35% 35%,#fff,#4aa8ff 55%,transparent 72%)';o.style.boxShadow='0 0 18px #4aa8ff';o.style.transform=`scale(${.5+ou})`;}else o.style.opacity=0;
+  // fx: beam
+  const bm=$('beam'),bu=seg(t,11.0,11.62);if(bu>0&&bu<1){const dx=EX-PX,dy=EY-PY,len=Math.hypot(dx,dy),ang=Math.atan2(dy,dx),k=bu<.35?bu/.35:1,fade=bu>.8?1-(bu-.8)/.2:1;bm.style.opacity=fade;bm.style.left=PX+'px';bm.style.top=(PY-8)+'px';bm.style.width=len+'px';bm.style.background='linear-gradient(90deg,transparent,#d5dde8 20%,#fff 60%,#d5dde8)';bm.style.boxShadow='0 0 14px #d5dde8';bm.style.transform=`rotate(${ang}rad) scaleX(${k})`;}else bm.style.opacity=0;
+  // fx: hit sparks (4 hits x ~3 sparks) + victory burst
+  let si=0;for(const [ht,col] of HITS){for(let j=0;j<3&&si<12;j++,si++){const a=(j/3)*Math.PI*2+ht;spark(si,EX,EY,Math.cos(a)*48,Math.sin(a)*48,t-ht,.5,col,9);}}
+  for(let j=0;j<2;j++){const i=12+j,a=j*Math.PI+1;spark(i,PX,PY,Math.cos(a)*70,Math.sin(a)*70-20,t-13.05,.8,'#ffe27a',11);}
+  const fl=$('sflash');let fo=0;for(const [ht] of HITS){const d=t-ht;if(d>0&&d<.22)fo=Math.max(fo,.28*(1-d/.22));}fl.style.opacity=fo;fl.style.background='#fff';
+  // log panel (below the card during the battle)
+  $('log').style.opacity=cv*vis(t,7.9,13.6,.35);
+  $('log').innerHTML='<div class="h">What it is doing</div>'+LOG.filter(l=>t>=l[0]).map(l=>`<div class="ln">${l[1]}</div>`).join('');
+
+  // ---- scene 6 pokedex
+  $('s6').style.opacity=vis(t,19.45,22.0,.3);
+  const du=seg(t,19.5,20.1);$('dex').style.transform=`scale(${2.2*eb(du)}) rotate(${(1-eo(du))*-5}deg)`;
+  const pg=t<21.0?0:1;$('d1').style.background=pg===0?'#ffd84a':'#7f1a1a';$('d2').style.background=pg===1?'#ffd84a':'#7f1a1a';
+  if(pg===0){$('dexno').textContent='No.001 · Who is who';$('dexbody').innerHTML='<p>Your Pokémon is the <b>agent</b>. Its <b>model</b> decides which Pokémon it is.</p><div class="mini">'+[['25','Pikachu','Haiku'],['448','Lucario','Sonnet'],['150','Mewtwo','Opus'],['493','Arceus','Fable'],['133','Eevee','default']].map(a=>`<div><img src="assets/${a[0]}.png"><span><b>${a[1]}</b>${a[2]}</span></div>`).join('')+'</div>';}
+  else{$('dexno').textContent='No.002 · Roles';$('dexbody').innerHTML='<ul><li><b>Coder</b>: writes and changes code</li><li><b>Scout</b>: explores, read-only</li><li><b>Judge</b>: reviews for bugs</li><li><b>Medic</b>: writes tests</li><li><b>Pilot</b>: works in Chrome</li></ul>';}
+
+  // ---- scene 7 outro
+  $('s7').style.opacity=seg(t,21.9,22.3);
+  const d7=eo(seg(t,21.95,22.6));$('ball7').style.transform=`translateY(${(1-d7)*-300}px) rotate(${(1-d7)*-360+Math.sin(t*4)*4}deg)`;
+  $('title7').style.opacity=seg(t,22.3,22.6);$('title7').style.transform=`scale(${.7+.3*eb(seg(t,22.3,22.9))})`;
+  $('sub7').style.opacity=seg(t,22.8,23.15);$('chips7').style.opacity=seg(t,23.2,23.5);
+}
+window.render=render;
+window.__ready=Promise.all([...document.images].map(i=>i.decode().catch(()=>{}))).then(()=>true);
+render(0);
+</script></body></html>

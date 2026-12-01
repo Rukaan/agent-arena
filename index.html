@@ -1,0 +1,1298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pokegent Arena</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23fff' stroke='%23222' stroke-width='5'/%3E%3Cpath d='M3 32a29 29 0 0 1 58 0z' fill='%23e63946' stroke='%23222' stroke-width='5' stroke-linejoin='round'/%3E%3Cpath d='M3 32h58' stroke='%23222' stroke-width='6'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%23fff' stroke='%23222' stroke-width='5'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#12141c; --panel:#1b1f2b; --panel2:#232838; --line:#2f3548; --text:#eef0f6; --muted:#9aa3bd;
+    --yellow:#ffcb05; --blue:#3b7bff; --red:#ee4b4b; --green:#3ecf8e;
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --bg:#f3f5fb; --panel:#ffffff; --panel2:#eef1f9; --line:#d9deec; --text:#1b2030; --muted:#5d6784; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+  header{padding:16px 20px 4px;max-width:1180px;margin:0 auto;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  .brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .actions{display:flex;gap:8px}
+  h1{margin:0;font-size:26px;letter-spacing:.3px} h1 span{color:var(--yellow)}
+  .sub{color:var(--muted);margin:4px 0 0;max-width:60ch}
+  main{max-width:1180px;margin:0 auto;padding:0 20px 90px}
+  .stats{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px}
+  .stat{display:flex;align-items:baseline;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:4px 14px;font-size:13.5px;color:var(--muted)}
+  .stat b{font-size:17px;color:var(--text)}
+  .stat{cursor:pointer;font:inherit;font-size:13.5px;transition:transform .12s,box-shadow .12s,background .12s}
+  .stat:hover{transform:translateY(-1px)}
+  .stat:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+  .stat.all{--c:#9aa3bd}.stat.working{--c:#3b7bff}.stat.needs{--c:#ffb020}.stat.done{--c:#3ecf8e}.stat.stopped{--c:#ee4b4b}
+  .stat{border-color:color-mix(in srgb,var(--c) 55%,transparent);background:color-mix(in srgb,var(--c) 14%,var(--panel));color:var(--text)}
+  .stat b{color:var(--c)}
+  .stat.on{background:var(--c);border-color:var(--c);color:#10131c;font-weight:700;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent)}
+  .stat.on b{color:#10131c}
+  .card[hidden]{display:none!important}
+  .askbox{margin:8px 0;padding:12px 14px;border-radius:12px;border:2px solid var(--yellow,#ffcb05);background:color-mix(in srgb,#ffcb05 12%,var(--panel));font-size:13.5px}
+  .askbox h4{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+  .askbox .q{margin:10px 0 4px;font-weight:600}
+  .askbox .opts{display:flex;flex-wrap:wrap;gap:6px}
+  .askbox .opt{padding:6px 10px;border-radius:10px;border:1px solid var(--line,#555);background:var(--panel);color:var(--text);cursor:pointer;text-align:left;max-width:100%}
+  .askbox .opt small{display:block;color:var(--muted);font-size:11.5px}
+  .askbox .opt.on{border-color:#3ecf8e;background:color-mix(in srgb,#3ecf8e 22%,var(--panel))}
+  .askbox .send{margin-top:10px}
+  .authwarn{margin:10px 0;padding:10px 14px;border-radius:12px;border:1px solid var(--red);background:color-mix(in srgb,var(--red) 14%,var(--panel));font-size:13.5px;line-height:1.45}
+  .authwarn code{background:rgba(255,255,255,.12);border-radius:4px;padding:1px 6px}
+  .bulk{display:flex;gap:8px;flex-wrap:wrap;margin:-6px 0 14px}
+  .bulk button{background:transparent;border:1px solid var(--line);color:var(--text);border-radius:99px;padding:5px 14px;font:inherit;font-size:13px;cursor:pointer}
+  .bulk button:hover{border-color:var(--yellow)}
+  .bulk button.go{border-color:#3ecf8e;color:#3ecf8e}.bulk button.gof{border-color:#ee4b4b;color:#ee4b4b}
+  h2{font-size:15px;margin:24px 0 10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+  .pickrow{display:grid;gap:6px}
+  .lbl{font-size:13px;color:var(--muted)}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
+  .tile{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 6px 7px;border-radius:12px;background:var(--panel2);border:2px solid var(--line);cursor:pointer;text-align:center;color:var(--text)}
+  .tile img,.tile .emo{width:68px;height:68px;object-fit:contain;display:grid;place-items:center;font-size:44px;margin-bottom:2px}
+  .tile b{font-size:13.5px}
+  .tile small{font-size:11px;color:var(--muted);line-height:1.2}
+  .tile:hover{border-color:var(--yellow)}
+  .tile.on{border-color:var(--yellow);background:rgba(255,203,5,.14);box-shadow:0 0 0 1px var(--yellow) inset}
+  .ballbtn{display:flex;align-items:center;gap:10px;padding:4px 18px 4px 5px;border-radius:99px;background:var(--yellow);color:#1b1b1b;font-weight:800;border:2px solid rgba(0,0,0,.25);cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+  .ballbtn:hover{background:#ffd84a;border-color:rgba(0,0,0,.4)}
+  .pball{display:block;flex:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+  .ballbtn .pball{width:38px;height:38px}
+  .ballbtn:hover .pball,.bigball:hover .pball{animation:wobble .6s ease-in-out infinite}
+  @keyframes wobble{0%,100%{transform:rotate(0)}20%{transform:rotate(-18deg)}40%{transform:rotate(16deg)}60%{transform:rotate(-10deg)}80%{transform:rotate(6deg)}}
+  .grid>.empty{grid-column:1/-1}
+  .emptyball{display:flex;flex-direction:column;align-items:center;gap:10px;padding:30px 18px;text-align:center}
+  .bigball{background:none;border:0;padding:0;cursor:pointer;border-radius:50%}
+  .bigball:hover{border:0}
+  .bigball .pball{width:92px;height:92px;filter:drop-shadow(0 5px 5px rgba(0,0,0,.45));animation:ballbounce 2.2s ease-in-out infinite}
+  @keyframes ballbounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+  #go .pball{width:20px;height:20px;display:inline-block;vertical-align:-5px;margin-right:8px;filter:none}
+  @media (prefers-reduced-motion: reduce){.bigball .pball,.ballbtn:hover .pball,.bigball:hover .pball{animation:none!important}}
+  dialog.dex{background:none;border:0;padding:0;max-width:600px;width:calc(100% - 24px);overflow:visible;max-height:none}
+  .dexshell{position:relative;background:linear-gradient(160deg,#ee4444,#b3201f);border:4px solid #6f0f10;border-radius:20px;padding:12px 14px 14px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+  .dextop{display:flex;align-items:center;gap:8px;margin:0 38px 10px 2px}
+  .lens{width:46px;height:46px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#bff3ff,#2aa6e0 45%,#0b5d8c);border:4px solid #fff;box-shadow:0 0 0 3px #6f0f10,0 0 14px #6fd3ff;margin-right:6px}
+  .led{width:12px;height:12px;border-radius:50%;border:2px solid #6f0f10;display:inline-block}
+  .led.r{background:#ff6b6b} .led.y{background:#ffd84a} .led.g{background:#59e08a}
+  .dextitle{margin-left:auto;font:900 15px system-ui,sans-serif;letter-spacing:2px;color:#ffe7e7;text-shadow:0 1px 0 rgba(0,0,0,.4)}
+  .dexscreen{background:#cfeedd;color:#12332a;border:5px solid #3a3f4a;border-radius:10px;padding:12px 14px;min-height:330px;max-height:58vh;overflow:auto;box-shadow:inset 0 0 18px rgba(0,60,40,.35)}
+  .dexno{font:800 12px ui-monospace,Menlo,monospace;letter-spacing:1px;color:#1f5d49;border-bottom:2px solid #8fc7aa;padding-bottom:5px;margin-bottom:8px;text-transform:uppercase}
+  .dexpage[hidden]{display:none}
+  .dexpage p,.dexpage li{font-size:13.5px;line-height:1.4;color:#12332a;margin:6px 0}
+  .dexpage ul{padding-left:18px;margin:6px 0}
+  .dexpage code{background:rgba(0,70,50,.15);color:#0b3b2d;border-radius:4px;padding:0 4px}
+  .dexscreen .mini{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+  .dexscreen .mini>div{display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.55);border:1px solid #8fc7aa;border-radius:10px;padding:4px 8px;font-size:12px;line-height:1.25;color:#12332a}
+  .dexscreen .mini img{width:46px;height:46px;object-fit:contain;flex:none}
+  .dexscreen .mini b{display:block;font-size:13px}
+  .dexscreen .legend{grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+  .dexscreen .leg{background:rgba(255,255,255,.55);border:1px solid #8fc7aa;padding:4px 8px;color:#12332a}
+  .dexscreen .leg small{color:#2d5f4f;font-size:11.5px}
+  .dexscreen .leg .mv{display:none}
+  .dexscreen .leg img,.dexscreen .leg .emo{width:44px;height:44px}
+  .dexnav{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+  .dexnav>button{width:44px;height:44px;border-radius:50%;background:#2c2f3a;color:#fff;border:3px solid #111;font-size:16px;padding:0}
+  .dexnav>button:hover{border-color:var(--yellow)}
+  .dots{display:flex;gap:9px}
+  .dots button{width:14px;height:14px;border-radius:50%;padding:0;background:#7f1a1a;border:2px solid #4b0b0b}
+  .dots button.on{background:#ffd84a}
+  .dexicon{display:inline-block;position:relative;width:14px;height:18px;border-radius:4px;background:#e53935;border:2px solid #7f0f0f;margin-right:8px;vertical-align:-4px}
+  .dexicon::after{content:'';position:absolute;left:1px;top:1px;width:5px;height:5px;border-radius:50%;background:#4fc3f7;border:1px solid #fff}
+  .xclose{position:sticky;top:0;float:right;z-index:6;width:30px;height:30px;margin:-6px -6px 0 10px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:15px;line-height:1;cursor:pointer}
+  .xclose:hover{border-color:var(--red);color:var(--red)}
+  .dex .xclose{position:absolute;top:10px;right:10px;float:none;margin:0;background:#fff;color:#7a0f10;border:2px solid #6f0f10}
+  .actionrow{position:sticky;bottom:-18px;z-index:4;background:var(--panel);padding:12px 0 6px;margin-top:6px;border-top:1px solid var(--line)}
+  .ico{width:20px;height:20px;vertical-align:-5px;margin-right:6px}
+  .tline{margin:0 2px 6px;font-size:12.5px;line-height:1.4;color:var(--muted);display:flex;gap:8px;align-items:baseline}
+  .tline .tk{font-size:10.5px;letter-spacing:1px;text-transform:uppercase;font-weight:700;color:var(--text);flex:none}
+  .tline .tt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;white-space:pre-wrap;word-break:break-word}
+  .tline .tt.open{-webkit-line-clamp:unset;max-height:160px;overflow:auto}
+  .clock{margin:0 2px 6px;font-size:12.5px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
+  .feed{margin:0 2px 8px;font-size:12.5px}
+  .feed summary{cursor:pointer;font-weight:700}
+  .feed .fl{margin-top:6px;max-height:170px;overflow:auto;display:flex;flex-direction:column;gap:4px}
+  .feed .fl div{line-height:1.35;white-space:pre-wrap;word-break:break-word}
+  .feed .fl .tool{color:var(--muted);font-family:ui-monospace,Menlo,monospace;font-size:12px}
+  .feed .fnote{margin-top:4px;font-size:11.5px;color:var(--muted)}
+  .reco{margin:0 2px 8px;font-size:12.5px;line-height:1.4;background:rgba(255,203,5,.1);border:1px solid rgba(255,203,5,.5);border-radius:10px;padding:7px 10px}
+  .reco .rhead{font-weight:800;margin-bottom:2px}
+  .mv.rec{position:relative;outline:3px solid var(--yellow);box-shadow:0 0 12px rgba(255,203,5,.7)}
+  .mv.rec::after{content:'★ Recommended';position:absolute;top:-9px;right:6px;background:var(--yellow);color:#1b1b1b;font-size:10px;font-weight:800;padding:1px 7px;border-radius:99px}
+  .mv.tm{grid-column:1/-1;background:linear-gradient(135deg,#ffe9a6,#ffc94d);outline:3px solid var(--yellow);box-shadow:0 0 12px rgba(255,203,5,.7)}
+  #toast{position:fixed;left:50%;bottom:64px;transform:translate(-50%,16px);background:#1d2236;color:#fff;border:3px solid #c9ced9;border-radius:10px;padding:9px 18px;font:700 14px ui-monospace,Menlo,monospace;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:60}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  .reco.hot{background:linear-gradient(135deg,rgba(255,203,5,.24),rgba(255,140,0,.2));border:2px solid var(--yellow);padding:10px 12px;margin:0 0 10px;animation:recpulse 1.8s ease-in-out infinite}
+  @keyframes recpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,203,5,0),0 0 8px rgba(255,203,5,.35)}50%{box-shadow:0 0 0 3px rgba(255,203,5,.25),0 0 22px rgba(255,203,5,.8)}}
+  .reco .rhead{font-weight:900;font-size:12px;letter-spacing:1.1px;text-transform:uppercase;color:var(--yellow);margin-bottom:2px}
+  .recbtn{display:block;width:100%;text-align:left;border:0;border-radius:10px;padding:10px 13px;margin:7px 0 0;cursor:pointer;color:#10131c}
+  .recbtn b{font-size:15px;font-weight:900}
+  .recbtn small{display:block;font-weight:500;font-size:12px;line-height:1.3;margin-top:3px;opacity:.88}
+  .recbtn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+  .nextchip{font:900 11px system-ui,sans-serif;letter-spacing:.7px;text-transform:uppercase;padding:3px 10px;border-radius:99px;background:var(--yellow);color:#1b1b1b;border:2px solid #fff;box-shadow:0 0 12px rgba(255,203,5,.95);animation:chip 1.2s ease-in-out infinite}
+  .nextchip[hidden]{display:none}
+  @keyframes chip{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+  .mv.rec{animation:recpulse 1.8s ease-in-out infinite}
+  @media (prefers-reduced-motion: reduce){.reco.hot,.nextchip,.mv.rec{animation:none!important}}
+  .chain{margin:0 2px 10px;font-size:12.5px;line-height:1.4;border-radius:10px;padding:8px 11px;background:rgba(59,123,255,.12);border:1px solid #3b7bff}
+  .chain.paused{background:rgba(238,75,75,.12);border-color:var(--red)}
+  .chain.done{background:rgba(62,207,142,.12);border-color:var(--green)}
+  .chain.stopped{background:rgba(150,150,170,.12);border-color:var(--line)}
+  .chain .chead2{font-weight:800}
+  .chain .trail{color:var(--muted);margin-top:2px}
+  .chain .cnote{margin-top:4px}
+  .chain .cbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .chain .cbtns button{padding:6px 12px;font-size:12.5px}
+  .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+  .leg{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+  .leg .emo{width:54px;height:54px;flex:none;display:grid;place-items:center;font-size:34px}
+  .leg img{width:54px;height:54px;object-fit:contain}
+  .leg small{color:var(--muted);display:block;font-size:12.5px}
+  .leg .mv{font-size:11.5px;margin-top:2px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}
+  .card{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:10px;position:relative}
+  .card.working{border-color:var(--blue)} .card.needs{border-color:var(--red)} .card.done{border-color:var(--green)}
+  .card.stopped{opacity:.9}
+  /* ---------- battle scene ---------- */
+  .scene{position:relative;height:196px;border-radius:12px;overflow:hidden;
+    background:linear-gradient(180deg,var(--sky1,#8fd3ff),var(--sky2,#e3f5ff) 56%,#79c47c 56%,#4c9a58)}
+  .plat{position:absolute;border-radius:50%;background:var(--plat,rgba(20,60,30,.28));z-index:1}
+  /* scenery: the background itself is set per card from the TERR list in the script */
+  .scene::before{content:'';position:absolute;inset:0;z-index:0;pointer-events:none}
+  .scene[data-t="night"]::before,.scene[data-t="space"]::before{background-image:radial-gradient(1.6px 1.6px at 10% 16%,#fff,transparent),radial-gradient(1.2px 1.2px at 24% 38%,#cfe,transparent),radial-gradient(1.6px 1.6px at 38% 12%,#fff,transparent),radial-gradient(1.2px 1.2px at 52% 30%,#fff,transparent),radial-gradient(1.6px 1.6px at 66% 14%,#fff,transparent),radial-gradient(1.2px 1.2px at 80% 34%,#fde,transparent),radial-gradient(1.6px 1.6px at 92% 18%,#fff,transparent);animation:twinkle 3s ease-in-out infinite}
+  @keyframes twinkle{0%,100%{opacity:.45}50%{opacity:1}}
+  .scene[data-t="snow"]::before{background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(2px 2px at 70px 80px,#fff,transparent),radial-gradient(3px 3px at 130px 20px,#fff,transparent),radial-gradient(2px 2px at 100px 100px,#fff,transparent);background-size:160px 120px;animation:snow 5s linear infinite}
+  @keyframes snow{to{background-position:-24px 120px}}
+  .scene[data-t="volcano"]::before{background-image:radial-gradient(2px 2px at 30px 100px,#ffb84a,transparent),radial-gradient(2px 2px at 90px 60px,#ff7a2a,transparent),radial-gradient(3px 3px at 140px 90px,#ffd27a,transparent);background-size:170px 130px;animation:ember 4s linear infinite}
+  @keyframes ember{to{background-position:20px -130px}}
+  .terr{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:5;border:0;border-radius:99px;padding:2px 9px;font-size:13px;background:rgba(255,255,255,.65);color:#1b2030;cursor:pointer;opacity:0;transition:opacity .2s}
+  .scene:hover .terr,.terr:focus-visible{opacity:1}
+  .plat.e{width:104px;height:24px;right:6%;top:108px}
+  .plat.p{width:128px;height:30px;left:3%;bottom:6px}
+  .mon{position:absolute;pointer-events:none;will-change:transform;z-index:2}
+  .mon .bob{display:block}
+  .mon img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 3px rgba(0,0,0,.3))}
+  .mon.e{width:70px;height:70px;right:11%;top:46px;transition:opacity .9s,transform .9s}
+  .mon.p{width:104px;height:104px;left:8%;bottom:14px}
+  .mon.p img{transform:scaleX(-1)}
+  .mon.e.fainted{opacity:0;transform:translateY(34px) scale(.8)}
+  .bob{animation:bob 2.4s ease-in-out infinite}
+  .working .mon.p .bob{animation:bob .9s ease-in-out infinite}
+  .done .mon.p .bob{animation:cheer 1.1s ease-in-out infinite}
+  .needs .mon.p .bob{animation:wiggle .5s ease-in-out infinite}
+  .stopped .mon.p .bob{animation:none}
+  .stopped .mon.p{transform:translateY(26px) rotate(-82deg);transition:transform .8s;filter:grayscale(1) brightness(.8)}
+  .mon.e .bob{animation:bob 3s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  @keyframes cheer{0%,100%{transform:translateY(0)}35%{transform:translateY(-16px) scale(1.04)}60%{transform:translateY(0)}}
+  @keyframes wiggle{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+  .card .mon.p.tera .bob{animation:tera 1.6s linear 2, cheer 1.1s ease-in-out infinite}
+  @keyframes tera{0%{filter:drop-shadow(0 0 4px #fff) hue-rotate(0deg) brightness(1.3)}100%{filter:drop-shadow(0 0 12px #9bf) hue-rotate(360deg) brightness(1.5)}}
+  .bang{position:absolute;left:calc(8% + 70px);bottom:104px;background:#fff;color:#d22;font-weight:900;border-radius:50%;width:26px;height:26px;display:none;place-items:center;border:2px solid #d22;animation:wiggle .4s infinite}
+  .needs .bang{display:grid}
+  .hpbox{position:absolute;z-index:3;background:rgba(255,255,255,.92);color:#1b2030;border:2px solid #39425c;border-radius:8px 8px 8px 8px;padding:3px 8px 5px;font-size:11px;font-weight:700;min-width:128px}
+  .hpbox.e{right:8px;top:6px}
+  .hpbox.p{left:8px;top:40px}
+  .hpbox .tag{font-weight:500;opacity:.65;font-size:10px}
+  .hpbox .row{display:flex;justify-content:space-between;gap:8px}
+  .bar{height:6px;background:#3b4258;border-radius:5px;overflow:hidden;margin-top:3px}
+  .bar i{display:block;height:100%;width:100%;background:#3ecf8e;transition:width 1.2s ease,background .4s}
+  .bar.xp i{background:#4aa8ff;width:0}
+  .fxl{position:absolute;inset:0;pointer-events:none;z-index:6;overflow:hidden}
+  .fx{position:absolute;will-change:transform,opacity}
+  .ball{position:absolute;width:22px;height:22px;border-radius:50%;background:linear-gradient(180deg,#e22 0 46%,#222 46% 54%,#fff 54%);border:2px solid #222;z-index:7}
+  /* ---------- text box ---------- */
+  .msg{margin:8px 0 6px;background:#1d2236;color:#fff;border:3px solid #c9ced9;border-radius:10px;padding:8px 12px;min-height:66px;font:600 14px/1.35 ui-monospace,Menlo,monospace}
+  .msg .l2{display:block;color:#aab4d4;font-weight:400;font-size:12px;margin-top:3px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .banner{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);z-index:4;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
+  .card.done .pill{font-size:20px;padding:8px 20px}
+  .pill{display:inline-block;font:800 15px/1 system-ui,sans-serif;letter-spacing:.4px;text-transform:uppercase;padding:6px 14px;border-radius:8px;color:#fff;background:#59627d;border:2px solid #fff;text-shadow:0 1px 0 rgba(0,0,0,.35);box-shadow:0 2px 0 rgba(0,0,0,.3)}
+  .card.working .pill{background:var(--blue)}
+  .card.needs .pill{background:var(--red)}
+  .card.done .pill{background:#2fbf71}
+  .when{font-size:11px;font-weight:700;color:#fff;background:rgba(20,30,50,.6);border-radius:6px;padding:1px 7px}
+  .when:empty{display:none}
+  .btns{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:8px;margin:8px 0 10px}
+  .btns button{width:100%;padding:9px 6px;font-weight:600;white-space:nowrap}
+  button:disabled{opacity:.4;cursor:not-allowed}
+  button:disabled:hover{border-color:var(--line)}
+  /* Moves are hidden for now (to be rethought): remove this rule to bring them back */
+  .mvcap,.moves{display:none!important}
+  .mvcap{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:0 2px 5px}
+  .moves{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .mv{border:0;border-radius:8px;padding:6px 8px;font-size:12.5px;font-weight:700;color:#10131c;text-align:left;cursor:pointer}
+  .mv small{display:block;font-weight:500;font-size:10.5px;opacity:.75}
+  .mv:hover{filter:brightness(1.1)}
+  button,select,input,textarea{font:inherit;color:var(--text)}
+  button{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px 12px;cursor:pointer}
+  button:hover{border-color:var(--yellow)}
+  button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,.mv:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+  button.primary{background:var(--yellow);color:#1b1b1b;border-color:var(--yellow);font-weight:700}
+  button.danger:hover{border-color:var(--red)}
+  .empty{color:var(--muted);padding:18px;border:1px dashed var(--line);border-radius:14px}
+  form.send{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:12px}
+  .row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+  select,input,textarea{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%}
+  textarea{min-height:90px;resize:vertical}
+  .check{display:flex;gap:8px;align-items:center;color:var(--text)} .check input{width:auto}
+  .hint{font-size:12.5px;color:var(--muted)}
+  #msgout{min-height:20px;font-size:14px} #msgout.err{color:var(--red)} #msgout.ok{color:var(--green)}
+  dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;max-width:760px;width:calc(100% - 32px);padding:18px}
+  dialog::backdrop{background:rgba(0,0,0,.6)}
+  dialog{max-height:90vh;overflow:auto}
+  dialog ol{padding-left:20px} dialog li{margin:8px 0}
+  dialog h4{margin:18px 0 6px;font-size:14px}
+  .guide{padding-left:18px;margin:6px 0} .guide li{margin:6px 0}
+  pre{white-space:pre-wrap;word-wrap:break-word;background:var(--panel2);border-radius:10px;padding:12px;max-height:60vh;overflow:auto;font:13px/1.5 ui-monospace,Menlo,monospace}
+  footer{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);color:var(--muted);font-size:12.5px;padding:9px 20px;text-align:center}
+  .ver{color:var(--muted);font-size:12.5px}
+  .helpbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin:0 0 14px;font-size:13px;color:var(--muted)}
+  .helpbar span{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+  .helpbar b{color:var(--text)}
+  .tnote{font-size:12.5px;color:var(--muted)}
+  #talkdlg{max-width:860px}
+  .chatlog{display:flex;flex-direction:column;gap:8px;max-height:56vh;overflow:auto;margin:10px 0;padding:2px}
+  .bub{max-width:92%;padding:8px 12px;border-radius:12px;white-space:pre-wrap;word-wrap:break-word;font-size:14px}
+  .bub .md{white-space:normal;line-height:1.5}
+  .md>*:first-child{margin-top:0} .md>*:last-child{margin-bottom:0}
+  .md p{margin:.55em 0} .md h3,.md h4,.md h5,.md h6{margin:.9em 0 .35em;line-height:1.25}
+  .md h3{font-size:1.2em} .md h4{font-size:1.08em} .md h5,.md h6{font-size:1em}
+  .md ul,.md ol{margin:.4em 0;padding-left:1.3em} .md li{margin:.15em 0}
+  .md code{font:12.5px ui-monospace,Menlo,monospace;background:rgba(127,127,160,.2);border-radius:5px;padding:1px 5px}
+  .md pre{margin:.6em 0;background:rgba(10,12,24,.55);color:#e8ebf7;border-radius:8px;padding:9px 11px;overflow:auto;max-height:none}
+  .md pre code{background:none;padding:0;color:inherit}
+  .md blockquote{margin:.6em 0;padding:2px 12px;border-left:3px solid var(--yellow);color:var(--muted)}
+  .md hr{border:0;border-top:1px solid var(--line);margin:.9em 0}
+  .md table{display:block;overflow:auto;border-collapse:collapse;margin:.6em 0;font-size:13px}
+  .md th,.md td{border:1px solid var(--line);padding:4px 9px;text-align:left;vertical-align:top}
+  .md th{background:rgba(127,127,160,.18)}
+  .md a{color:#7aa8ff}
+  .bub .who{font-size:11px;font-weight:700;opacity:.7;margin-bottom:2px}
+  .bub.you{align-self:flex-end;background:var(--yellow);color:#1b1b1b}
+  .bub.agent{align-self:flex-start;background:var(--panel2);border:1px solid var(--line)}
+  .bub.wait{opacity:.6;font-style:italic} .bub.err{border-color:var(--red)}
+  .chatform{display:flex;gap:8px;border:0;padding:0;background:none}
+  @media (prefers-reduced-motion: reduce){ .bob,.tera .bob,.scene::before{animation:none!important} }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1><span>●</span> Pokegent Arena</h1>
+    <div class="ver" id="ver"></div>
+  </div>
+  <div class="actions">
+    <button id="how" type="button"><span class="dexicon"></span>Pokédex</button>
+    <button class="ballbtn" id="sendbtn" type="button" title="Send out a Pokémon"><span>Send out a Pokémon</span></button>
+  </div>
+</header>
+<main>
+  <div class="authwarn" id="authwarn" hidden><b>Claude Code is signed out.</b> Claude agents stop with "Login reached its time limit". Open Terminal and run <code>claude auth login</code>, finish the sign-in in the browser, then press Reply on the stopped cards. Devin agents still work.</div>
+  <div class="stats" id="stats" aria-live="polite"></div>
+  <div class="bulk" id="bulk" hidden></div>
+  <div class="grid" id="team"><div class="empty">Loading…</div></div>
+  <footer>The Pokémon, moves, scenery and HP bar are decoration driven by what the agents are really doing. Open the Pokédex for details.</footer>
+</main>
+
+<dialog id="senddlg">
+  <h3 style="margin:0 0 10px">Send out a Pokémon</h3>
+  <form class="send" id="form" style="border:0;padding:0;background:none">
+    <div class="row2">
+      <label>Role (what job it does)<select id="role" required></select></label>
+      <label>Repo<select id="folder" required></select></label>
+      <label>Nickname (optional, I pick one if empty)<input id="name" maxlength="40" pattern="[A-Za-z0-9][A-Za-z0-9\-]*" placeholder="auto"></label>
+    </div>
+    <div class="pickrow"><span class="lbl">Claude Code models: tap the Pokémon you want (the model decides which one it is)</span>
+      <input type="hidden" id="model" value="">
+      <div class="tiles" id="modelpick" role="radiogroup" aria-label="Model"></div>
+    </div>
+    <div class="pickrow" id="devinpickrow" style="display:none"><span class="lbl">Devin models: only the ones Claude Code doesn't have (its Claude models are the same as above). Price per 1M tokens, in / out.</span>
+      <input type="hidden" id="devinmodel" value="">
+      <div class="tiles" id="devinpick" role="radiogroup" aria-label="Devin model"></div>
+    </div>
+    <label>Task<textarea id="task" required maxlength="4000" placeholder="Describe the job in plain words. Be specific about what 'done' looks like."></textarea></label>
+    <label class="check"><input type="checkbox" id="wt"> Work in a separate copy of the repo instead of my local files (off by default: changes go straight into your local repo)</label>
+    <label class="check"><input type="checkbox" id="chrome" checked> Let it use my Chrome</label>
+    <p class="hint" id="chromehint" style="color:var(--red)">Chrome is on: it can act in your real, signed-in browser. It is told to use only its own tabs and never to enter passwords or payment details, or send, post, buy or submit anything unless your task says so. Run one Chrome job at a time. File-only roles (Scout, Judge, Medic) cannot use Chrome.</p>
+    <p class="hint" id="devinhint" style="display:none">Devin works in this folder with the Devin CLI and your signed-in Devin account. It changes files directly and never commits or pushes. If it says the workspace is untrusted, run <code>devin</code> once in that folder in Terminal and accept the prompt.</p>
+    <label id="devinmoderow" style="display:none">What may Devin do on its own?
+      <select id="devinmode">
+        <option value="smart">Edit files and run commands a safety check judges safe (needed for tests and builds)</option>
+        <option value="accept-edits">Edit files only (safest; every command is refused)</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" id="auto" checked> Auto-Battle: let the agents keep going on their own (review, fix, repeat) and switch Pokémon as needed</label>
+    <div id="autoopts" style="display:flex;margin:-2px 0 4px 26px;gap:8px;flex-direction:column">
+      <label style="display:flex;gap:10px;align-items:center;flex-direction:row">Rounds <select id="rounds" style="width:auto"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+      <label class="check"><input type="checkbox" id="autoedit" checked> Let follow-up rounds change files without asking (off: it pauses and waits for your OK)</label>
+      <p class="hint">Reviews and scans run by themselves. It stops after the last round, when the goal is met, or the moment an agent needs you. It never commits or pushes.</p>
+    </div>
+    <p class="hint">Read-only roles (Scout, Judge) never need approval. A role that edits files may stop and wait: the card shows “Needs you!” and you answer it in the Claude desktop app or with <code>claude attach &lt;name&gt;</code>.</p>
+    <div class="actionrow" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="primary" id="go" type="submit">Send out!</button><button type="button" id="sendcancel">Cancel</button><span id="msgout" role="status"></span></div>
+  </form>
+</dialog>
+
+<dialog id="guidedlg" class="dex" aria-label="Pokédex">
+  <div class="dexshell">
+    <div class="dextop"><span class="lens"></span><i class="led r"></i><i class="led y"></i><i class="led g"></i><span class="dextitle">POKÉDEX</span></div>
+    <div class="dexscreen">
+      <div class="dexno" id="dexno"></div>
+      <div class="dexpage">
+        <p>Your Pokémon is the <b>agent</b>. Its <b>model</b> decides which Pokémon it is. The wild legendary Pokémon is the <b>task</b>; a different one turns up each battle. Devin's Pokémon are on the next page.</p>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div class="dexpage" hidden id="dexmodels"></div>
+      <div class="dexpage" hidden id="dexmodels2"></div>
+      <div class="dexpage" hidden>
+        <ul>
+          <li><b>Coder</b> (default): writes and changes code in your local files, runs tests, can use Chrome.</li>
+          <li><b>Scout</b>: explores a repo and answers questions. Read-only.</li>
+          <li><b>Judge</b>: reviews code for bugs and risks. Read-only.</li>
+          <li><b>Medic</b>: writes and runs tests.</li>
+          <li><b>Pilot</b>: does browser jobs in your Chrome, with extra safety rules.</li>
+          <li><b>Devin</b> (Porygon): a second engineer from the Devin CLI, with a different model.</li>
+        </ul>
+      </div>
+      <div class="dexpage" hidden>
+        <ul>
+          <li><b>Talk</b> (Pokécenter): read the report and ask follow-ups. Read-only.</li>
+          <li><b>Return</b>: calls a running Pokémon back to its ball. What it found is kept.</li>
+          <li><b>Run</b>: flee the battle. Removes the card; asks first if it has unsaved work.</li>
+          <li><b>Auto-Battle</b> (tick it when sending out): agents keep going on their own, switching Pokémon, with a round limit.</li>
+          <li><b>🌄</b> (hover a scene): changes the scenery.</li>
+        </ul>
+      </div>
+      <div class="dexpage" hidden>
+        <ul>
+          <li>Press the ball: your form goes to a small program on your laptop.</li>
+          <li>It starts a background agent (<code>claude --bg</code>) in your repo. It keeps going if you close this page.</li>
+          <li>The agent loops: ask the model, then read, edit or run things on your laptop, and repeat.</li>
+          <li>Progress files update; this page reads them every 2 seconds.</li>
+        </ul>
+        <p><b>Real:</b> activity, model, tokens, final answer. <b>Decoration:</b> Pokémon, move animations, scenery, the wild Pokémon's HP bar. Artwork comes from the public PokéAPI repo; keep this page personal.</p>
+      </div>
+
+    </div>
+    <div class="dexnav"><button type="button" id="dexprev" aria-label="Previous page">◀</button><div class="dots" id="dexdots"></div><button type="button" id="dexnext" aria-label="Next page">▶</button></div>
+  </div>
+</dialog>
+
+<dialog id="discarddlg">
+  <h3 style="margin-top:0">Unsaved work in its repo copy</h3>
+  <p class="tnote" id="dctext">Running away deletes this agent's private repo copy. These files exist only there, so they would be lost for good.</p>
+  <pre id="dcfiles"></pre>
+  <div id="dcerr" class="tnote" style="color:var(--red);min-height:18px"></div>
+  <div style="display:flex;gap:8px"><button class="primary" id="dckeep" type="button">Keep it</button><button class="danger" id="dcgo" type="button">Discard its work and run away</button></div>
+</dialog>
+
+<dialog id="talkdlg">
+  <h3 id="ttitle" style="margin:0 0 4px"></h3>
+  <div class="tnote" id="tnote"></div>
+  <div id="askbox" class="askbox" hidden></div>
+  <div class="chatlog" id="chatlog"></div>
+  <form id="chatform" class="chatform"><input id="chatin" maxlength="2000" placeholder="Ask a follow-up question…" autocomplete="off"><button class="primary" id="chatgo" title="Ask a question about the work (read-only, the agent is not told)">Ask</button><button type="button" id="chattell" title="Send your reply to the agent itself so it continues the task">Tell agent</button></form>
+  <label style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-direction:row">Tell agent model <select id="tellmodel" style="width:auto"><option value="fable" selected>Fable: strongest (default)</option><option value="opus">Opus: deep thinker</option><option value="sonnet">Sonnet: balanced</option><option value="">Keep the model it started with</option></select></label>
+  <label id="telledit" style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-direction:row">Tell agent permission <select id="tellmode" style="width:auto"><option value="auto" selected>Auto: edits files and runs commands without asking (risky ones still blocked)</option><option value="acceptEdits">Edits files only; asks before commands</option><option value="">Ask me for everything</option></select></label>
+</dialog>
+<dialog id="movedlg">
+  <h3 id="mvtitle" style="margin:0 0 6px"></h3>
+  <label style="margin:6px 0">Which skill does this move run?<select id="mvsel"></select></label>
+  <p id="mvdesc" class="tnote" style="margin:4px 0"></p>
+  <p id="mvrepo" class="tnote" style="margin:4px 0"></p>
+  <p id="mvedit" class="tnote" style="margin:4px 0"></p>
+  <p id="mvwarn" style="margin:6px 0;font-size:12.5px;color:var(--red);display:none">This is one of your own skills. It runs with its normal abilities (it may connect to systems or create branches), so read its description first.</p>
+  <label id="mvtargetrow" style="margin:12px 0"><span id="mvtlabel"></span><input id="mvtarget" maxlength="500"></label>
+  <label class="check" id="mvisorow" style="display:none;margin-bottom:8px"><input type="checkbox" id="mvisolate"> Run in a separate copy of the repo instead (safer for edits)</label>
+  <p class="tnote">It starts a new agent that shows up as a new battle and uses the same plan quota as your other agents.</p>
+  <div id="mverr" class="tnote" style="color:var(--red);min-height:18px"></div>
+  <div style="display:flex;gap:8px"><button class="primary" id="mvgo" type="button">Use move!</button><button id="mvcancel" type="button">Cancel</button></div>
+</dialog>
+
+<script>
+const TOKEN = '__TOKEN__';
+const $ = id => document.getElementById(id);
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Pokémon-themed button icons (plain SVG, no outside files)
+const ICON_CENTER = '<svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 14 16 5l13 9z" fill="#ee4b6a" stroke="#222" stroke-width="2" stroke-linejoin="round"/><rect x="6" y="14" width="20" height="13" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="16" cy="20" r="4.6" fill="#fff" stroke="#222" stroke-width="2"/><path d="M11.4 20a4.6 4.6 0 0 1 9.2 0z" fill="#ee4b4b"/><path d="M11.4 20h9.2" stroke="#222" stroke-width="2"/></svg>';
+const ICON_RETURN = '<svg class="ico" viewBox="0 0 36 32" aria-hidden="true"><path d="M1 16 18 8v16z" fill="#ff5a5a" opacity=".9"/><circle cx="24" cy="16" r="10" fill="#fff" stroke="#222" stroke-width="2.5"/><path d="M14 16a10 10 0 0 1 20 0z" fill="#ee4b4b" stroke="#222" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 16h20" stroke="#222" stroke-width="3"/><circle cx="24" cy="16" r="3.4" fill="#fff" stroke="#222" stroke-width="2"/></svg>';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const art = id => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
+
+// move = [name, effect, colour, type]; slots: 0 read/search, 1 write/edit, 2 run/test, 3 think
+const SPECIES = {
+  haiku:  {n:'Pikachu', id:25,  e:'⚡', sky:['#7ec8ff','#e8f6ff'], note:'Fast and cheap. Good for searching and simple jobs.',
+    moves:[['Thunder Wave','rings','#ffd83a','Electric'],['Volt Tackle','lunge','#ffd83a','Electric'],['Thunderbolt','bolt','#ffe14a','Electric'],['Charge','aura','#ffe14a','Electric']]},
+  sonnet: {n:'Lucario', id:448, e:'🥋', sky:['#9fb6ff','#eaf0ff'], note:'Balanced all-rounder. Good for most coding.',
+    moves:[['Aura Sphere','orb','#4aa8ff','Fighting'],['Close Combat','lunge','#ff7a45','Fighting'],['Flash Cannon','beam','#d5dde8','Steel'],['Calm Mind','aura','#c78bff','Psychic']]},
+  opus:   {n:'Metagross',  id:376, e:'🔮', sky:['#c9a5ff','#f3e9ff'], note:'Deep thinker. Use for hard design and review.',
+    moves:[['Psychic','rings','#ff7ad9','Psychic'],['Zen Headbutt','orb','#ff5fc8','Psychic'],['Meteor Mash','dash','#9fb4d6','Steel'],['Iron Defense','aura','#c0cfe8','Steel']]},
+  fable:  {n:'Garchomp',  id:445, e:'✨', sky:['#ffe9a3','#fffaf0'], note:'Strongest and priciest. Use sparingly.',
+    moves:[['Dragon Claw','dash','#6aa3ff','Dragon'],['Earthquake','pillars','#d9a35c','Ground'],['Outrage','beam','#ff7a4a','Dragon'],['Swords Dance','aura','#ffd0e0','Normal']]},
+  other:  {n:'Eevee',   id:133, e:'🦊', sky:['#ffd0a8','#fff2e6'], note:'Uses your default model.',
+    moves:[['Baby-Doll Eyes','hearts','#ff8fc7','Fairy'],['Quick Attack','dash','#ffffff','Normal'],['Tera Blast','tera','#9b7bff','Tera'],['Helping Hand','aura','#ffd1f0','Normal']]}
+};
+SPECIES.devin = {n:'Porygon', id:137, e:'🤖', sky:['#bfe4ff','#f1f9ff'], note:'Devin: a second engineer. Its model tier decides the form: Porygon, Porygon2, Porygon-Z.',
+  moves:[['Conversion','rings','#9ad0ff','Normal'],['Tri Attack','orb','#ffd84a','Normal'],['Zap Cannon','beam','#ffe14a','Electric'],['Recover','aura','#7dffb0','Normal']]};
+SPECIES.devin = Object.assign({}, SPECIES.devin, {n:'Ditto', id:132, note:'Devin: a second engineer. Each Devin model is its own Pokémon (next Pokédex page).'});
+// every one of Devin's 54 model families is a different Pokémon: slug -> [national dex id, name]
+const DEVIN_MON = {'deepseek-v4-flash':[129,'Magikarp'],'gemini-3.8-flash':[441,'Chatot'],'swe-2-flash':[81,'Magnemite'],'swe-2.1':[233,'Porygon2'],'gpt-6-luna':[778,'Mimikyu'],'gemini-4-carbon':[143,'Snorlax'],'fusion':[601,'Klinklang'],'gpt-6.2-astra':[65,'Alakazam']};
+const DEVIN_LABELS = {};      // slug -> readable model name, filled from the server
+const _devinSp = {};
+function devinSpecies(slug){
+  const m = DEVIN_MON[slug]; if (!m) return SPECIES.devin;
+  return _devinSp[slug] || (_devinSp[slug] = Object.assign({}, SPECIES.devin, {n:m[1], id:m[0]}));
+}
+const SLOT_ICON = ['🔎 reading','✏️ editing','▶ running','💭 thinking'];
+const ROLE = {devin:'Devin','code-writer':'Coder','code-explorer':'Scout','code-reviewer':'Judge','test-writer':'Medic','browser-pilot':'Pilot'};
+const ROLE_LABEL = {devin:'Devin · a second engineer (different model, Devin CLI)','code-writer':'Coder · writes and changes code','code-explorer':'Scout · explores the repo, answers questions (read-only)','code-reviewer':'Judge · reviews code for bugs (read-only)','test-writer':'Medic · writes and runs tests','browser-pilot':'Pilot · does jobs in Chrome'};
+const ROLE_ORDER = ['code-writer','devin','code-explorer','code-reviewer','test-writer','browser-pilot'];
+const ROLE_TOOLS = {};   // roles limited to a few tools (cannot use Chrome)
+// Every Pokémon PokéAPI flags as legendary, Gen 1 to Gen 9 (71). Each battle gets one at random and keeps it.
+const FOES = [[144,"Articuno"],[145,"Zapdos"],[146,"Moltres"],[150,"Mewtwo"],[243,"Raikou"],[244,"Entei"],[245,"Suicune"],[249,"Lugia"],[250,"Ho-Oh"],[377,"Regirock"],[378,"Regice"],[379,"Registeel"],[380,"Latias"],[381,"Latios"],[382,"Kyogre"],[383,"Groudon"],[384,"Rayquaza"],[480,"Uxie"],[481,"Mesprit"],[482,"Azelf"],[483,"Dialga"],[484,"Palkia"],[485,"Heatran"],[486,"Regigigas"],[487,"Giratina"],[488,"Cresselia"],[638,"Cobalion"],[639,"Terrakion"],[640,"Virizion"],[641,"Tornadus"],[642,"Thundurus"],[643,"Reshiram"],[644,"Zekrom"],[645,"Landorus"],[646,"Kyurem"],[716,"Xerneas"],[717,"Yveltal"],[718,"Zygarde"],[772,"Type: Null"],[773,"Silvally"],[785,"Tapu Koko"],[786,"Tapu Lele"],[787,"Tapu Bulu"],[788,"Tapu Fini"],[789,"Cosmog"],[790,"Cosmoem"],[791,"Solgaleo"],[792,"Lunala"],[800,"Necrozma"],[888,"Zacian"],[889,"Zamazenta"],[890,"Eternatus"],[891,"Kubfu"],[892,"Urshifu"],[894,"Regieleki"],[895,"Regidrago"],[896,"Glastrier"],[897,"Spectrier"],[898,"Calyrex"],[905,"Enamorus"],[1001,"Wo-Chien"],[1002,"Chien-Pao"],[1003,"Ting-Lu"],[1004,"Chi-Yu"],[1007,"Koraidon"],[1008,"Miraidon"],[1014,"Okidogi"],[1015,"Munkidori"],[1016,"Fezandipiti"],[1017,"Ogerpon"],[1024,"Terapagos"]];
+function foeFor(card){
+  let m = {}; try { m = JSON.parse(localStorage.getItem('pokegent-foe') || '{}'); } catch(e){}
+  let f = FOES.find(x => x[0] === m[card.id]);
+  if (!f){
+    const pool = FOES.filter(x => !card.sp || x[0] !== card.sp.id);   // never the same Pokémon as yours
+    f = pool[Math.floor(Math.random() * pool.length)];
+    m[card.id] = f[0]; try { localStorage.setItem('pokegent-foe', JSON.stringify(m)); } catch(e){}
+  }
+  return {id: f[0], n: f[1]};
+}
+function applyFoe(card){
+  card.foe = foeFor(card);
+  card.enemy.querySelector('.bob').replaceChildren(monImg(card.foe.id, '❓'));
+  card.enemy.title = card.foe.n;
+}
+function speciesFor(model){
+  const m = String(model||'').toLowerCase();
+  if (m.startsWith('devin')) return devinSpecies(m.slice(6));
+  for (const k of ['haiku','sonnet','opus','fable']) if (m.includes(k)) return SPECIES[k];
+  return SPECIES.other;
+}
+function slotFor(detail){
+  const d = String(detail||'');
+  if (/writ|edit|creat|updat|patch|add|modif|refactor|fix/i.test(d)) return 1;
+  if (/run|bash|test|exec|build|install|npm|git |command|lint/i.test(d)) return 2;
+  if (/read|find|search|list|glob|grep|look|scan|fetch|open|check/i.test(d)) return 0;
+  return 3;
+}
+function kind(state){
+  const s = String(state||'').toLowerCase();
+  if (/await|input|block|need|permission|wait/.test(s)) return 'needs';
+  if (s === 'working' || s === 'busy' || s === 'running') return 'working';
+  if (s === 'done' || s === 'idle' || s === 'completed') return 'done';
+  return 'stopped';
+}
+const LABEL = {needs:'Needs you!', working:'Battling…', done:'Victory!', stopped:'Fainted'};
+function ago(iso){
+  if (!iso) return '';
+  const s = Math.max(0, (Date.now() - new Date(iso)) / 1000);
+  if (s < 60) return Math.round(s) + 's ago';
+  if (s < 3600) return Math.round(s / 60) + 'm ago';
+  if (s < 86400) return Math.round(s / 3600) + 'h ago';
+  return Math.round(s / 86400) + 'd ago';
+}
+
+async function api(path, opt){
+  const r = await fetch(path, Object.assign({headers:{'x-token':TOKEN,'content-type':'application/json'}}, opt));
+  const j = await r.json();
+  if (!r.ok){ const er = new Error(j.error || 'Request failed'); er.data = j; throw er; }
+  return j;
+}
+function monImg(id, emoji){
+  const img = document.createElement('img');
+  img.src = art(id); img.alt = ''; img.loading = 'lazy'; img.draggable = false;
+  img.onerror = () => { const s = document.createElement('span'); s.textContent = emoji; s.style.cssText = 'font-size:48px;display:grid;place-items:center;height:100%'; img.replaceWith(s); };
+  return img;
+}
+
+/* ---------------- legend ---------------- */
+for (const k of ['haiku','sonnet','opus','fable','other']){
+  const sp = SPECIES[k], d = document.createElement('div'); d.className = 'leg';
+  const box = document.createElement('div'); box.className = 'emo'; box.appendChild(monImg(sp.id, sp.e));
+  const t = document.createElement('div');
+  t.innerHTML = '<b></b><small></small><small class="mv"></small>';
+  t.querySelector('b').textContent = sp.n + ' · ' + (k === 'other' ? 'default model' : k[0].toUpperCase() + k.slice(1));
+  t.querySelectorAll('small')[0].textContent = sp.note;
+  t.querySelector('.mv').textContent = sp.moves.map((m, i) => SLOT_ICON[i].split(' ')[0] + ' ' + m[0]).join('  ·  ');
+  d.append(box, t); $('legend').appendChild(d);
+}
+
+/* ---------------- model picker (pictures instead of a text list) ---------------- */
+const MODEL_TILES = [
+  ['',       SPECIES.other,  "Role's default", 'uses the role’s own model'],
+  ['haiku',  SPECIES.haiku,  'Haiku',  'fast, cheapest'],
+  ['sonnet', SPECIES.sonnet, 'Sonnet', 'balanced'],
+  ['opus',   SPECIES.opus,   'Opus',   'deepest thinker'],
+  ['fable',  SPECIES.fable,  'Fable',  'strongest, priciest']
+];
+const DEVIN_TILES = [   // distinct jobs, none that Claude Code already has; price per 1M tokens in / out
+  ['', 'Devin default', 'the account default'],
+  ['deepseek-v4-flash', 'Very cheap', 'DeepSeek V4 Flash · $0.14 / $0.28 · drafts, emails'],
+  ['gemini-3.8-flash', 'Fast writer', 'Gemini 3.8 Flash · $0.75 / $3.75 · long documents'],
+  ['swe-2-flash', 'Cheap coding', 'SWE-2 Flash · $0.1 / $0.5'],
+  ['swe-2.1', 'Balanced coding', 'SWE-2.1 · $0.5 / $2.5'],
+  ['gpt-6.2-astra', 'Top thinker', 'GPT-6.2 Astra · $8 / $40'],
+  ['gpt-6-luna', 'Tiny jobs', 'GPT-6 Luna · $0.1 / $0.5 · cheapest OpenAI'],
+  ['gemini-4-carbon', 'Huge context', 'Gemini 4 Carbon · $2 / $10 · 1M+ tokens'],
+  ['fusion', 'Claude + helper', 'Fusion · Opus 5.5 plans, SWE-2.1 helps · $4 / $20']
+];
+function pickDevin(v, fromMore){
+  $('devinmodel').value = v;
+  if ($('role').value !== 'devin' && [...$('role').options].some(o => o.value === 'devin')){ $('role').value = 'devin'; $('model').value = ''; [...$('modelpick').children].forEach(b => { b.classList.remove('on'); b.setAttribute('aria-checked', false); }); syncChrome(); }
+  [...$('devinpick').children].forEach(b => { const on = b.dataset.val === v; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+}
+function buildDevinPicker(){
+  $('devinpick').replaceChildren(...DEVIN_TILES.map(([val, label, note]) => {
+    const sp = devinSpecies(val), b = document.createElement('button'); b.type = 'button'; b.className = 'tile'; b.dataset.val = val;
+    b.setAttribute('role', 'radio'); b.title = `${sp.n} · ${label}`; b.setAttribute('aria-label', `${sp.n}, ${label}, ${note}`);
+    const n = document.createElement('b'); n.textContent = label; const sm = document.createElement('small'); sm.textContent = note;
+    b.append(monImg(sp.id, sp.e), n, sm); b.onclick = () => pickDevin(val); return b;
+  }));
+}
+buildDevinPicker();
+function pickModel(v){
+  $('model').value = v;
+  if ($('role').value === 'devin'){ $('role').value = [...$('role').options].some(o => o.value === 'code-writer') ? 'code-writer' : $('role').options[0].value; $('devinmodel').value = ''; [...$('devinpick').children].forEach(b => { b.classList.remove('on'); b.setAttribute('aria-checked', false); }); syncChrome(); }
+  [...$('modelpick').children].forEach(b => { const on = b.dataset.val === v; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+}
+function buildModelPicker(){
+  $('modelpick').replaceChildren(...MODEL_TILES.map(([val, sp, label, note]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'tile'; b.dataset.val = val;
+    b.setAttribute('role', 'radio'); b.title = `${sp.n} · ${label}`; b.setAttribute('aria-label', `${sp.n}, ${label}, ${note}`);
+    const im = monImg(sp.id, sp.e); const n = document.createElement('b'); n.textContent = label; const sm = document.createElement('small'); sm.textContent = note;
+    b.append(im, n, sm); b.onclick = () => pickModel(val); return b;
+  }));
+  pickModel('fable');
+}
+buildModelPicker();
+
+/* ---------------- effects (Web Animations API) ---------------- */
+function centre(card, el){
+  const s = card.scene.getBoundingClientRect(), r = el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width/2, y: r.top - s.top + r.height/2};
+}
+function mk(card, css, cls){
+  const d = document.createElement('div'); d.className = 'fx ' + (cls||''); Object.assign(d.style, css); card.fxl.appendChild(d); return d;
+}
+const done = a => a.finished.catch(() => {});
+async function flash(card, color, peak = .45){
+  const d = mk(card, {inset:'0', background: color});
+  await done(d.animate([{opacity:0},{opacity:peak},{opacity:0}], {duration:260})); d.remove();
+}
+function burst(card, p, color, n = 9){
+  for (let i = 0; i < n; i++){
+    const a = Math.PI*2*i/n + Math.random()*.5, dist = 22 + Math.random()*26;
+    const d = mk(card, {left:p.x+'px', top:p.y+'px', width:'8px', height:'8px', background:color, borderRadius:'50%', boxShadow:`0 0 8px ${color}`});
+    d.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*dist}px), calc(-50% + ${Math.sin(a)*dist}px)) scale(.2)`,opacity:0}], {duration:520, easing:'ease-out'}).finished.then(() => d.remove(), () => d.remove());
+  }
+}
+async function hit(card, color){
+  card.enemy.animate([{transform:'translateX(0)',filter:'brightness(1)'},{transform:'translateX(-9px)',filter:'brightness(2.4)'},{transform:'translateX(9px)',filter:'brightness(1)'},{transform:'translateX(-5px)',filter:'brightness(1.6)'},{transform:'translateX(0)',filter:'brightness(1)'}], {duration:420});
+  burst(card, centre(card, card.enemy), color);
+}
+function floatText(card, text, color){
+  const p = centre(card, card.enemy);
+  const d = mk(card, {left:p.x+'px', top:(p.y-30)+'px', color, font:'900 13px system-ui', textShadow:'0 1px 2px #000', whiteSpace:'nowrap'});
+  d.textContent = text;
+  d.animate([{transform:'translate(-50%,0)',opacity:0},{transform:'translate(-50%,-14px)',opacity:1,offset:.25},{transform:'translate(-50%,-30px)',opacity:0}], {duration:1100}).finished.then(() => d.remove(), () => d.remove());
+}
+async function lunge(card, ms, color){
+  const a = centre(card, card.player), b = centre(card, card.enemy);
+  const dx = (b.x - a.x) * .72, dy = (b.y - a.y) * .72;
+  const anim = card.player.animate([{transform:'translate(0,0)'},{transform:`translate(${dx}px,${dy}px) scale(1.08)`,offset:.42},{transform:`translate(${dx}px,${dy}px) scale(1.08)`,offset:.5},{transform:'translate(0,0)'}], {duration:ms, easing:'ease-in-out'});
+  await sleep(ms*.45); hit(card, color); flash(card, color, .25);
+  await done(anim);
+}
+const FX = {
+  async bolt(card, c){
+    const p = centre(card, card.enemy);
+    const d = mk(card, {left:(p.x-20)+'px', top:'0', width:'40px', height:(p.y+26)+'px', background:'linear-gradient(#fff,'+c+')', clipPath:'polygon(42% 0,76% 0,58% 36%,90% 36%,28% 100%,44% 54%,12% 54%)', filter:'drop-shadow(0 0 8px '+c+')'});
+    flash(card, c, .35);
+    await done(d.animate([{opacity:0},{opacity:1},{opacity:.2},{opacity:1},{opacity:.3},{opacity:1},{opacity:0}], {duration:620}));
+    d.remove(); hit(card, c);
+  },
+  async rings(card, c){
+    const p = centre(card, card.enemy);
+    for (let i = 0; i < 3; i++){
+      const d = mk(card, {left:p.x+'px', top:p.y+'px', width:'40px', height:'40px', borderRadius:'50%', border:'4px solid '+c, boxShadow:'0 0 12px '+c});
+      d.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:.95},{transform:'translate(-50%,-50%) scale(2.4)',opacity:0}], {duration:720, easing:'ease-out'}).finished.then(() => d.remove(), () => d.remove());
+      await sleep(150);
+    }
+    hit(card, c); await sleep(450);
+  },
+  async orb(card, c){
+    const a = centre(card, card.player), b = centre(card, card.enemy);
+    const d = mk(card, {left:a.x+'px', top:a.y+'px', width:'30px', height:'30px', borderRadius:'50%', background:`radial-gradient(circle at 35% 35%,#fff,${c} 55%,transparent 72%)`, boxShadow:`0 0 18px ${c}`});
+    await done(d.animate([{transform:'translate(-50%,-50%) scale(.4)'},{transform:`translate(calc(-50% + ${b.x-a.x}px), calc(-50% + ${b.y-a.y}px)) scale(1.5)`}], {duration:560, easing:'ease-in', fill:'forwards'}));
+    d.remove(); flash(card, c, .3); hit(card, c);
+  },
+  async beam(card, c){
+    const a = centre(card, card.player), b = centre(card, card.enemy);
+    const len = Math.hypot(b.x-a.x, b.y-a.y), ang = Math.atan2(b.y-a.y, b.x-a.x);
+    const d = mk(card, {left:a.x+'px', top:a.y+'px', width:len+'px', height:'16px', transformOrigin:'0 50%', background:`linear-gradient(90deg,transparent,${c} 20%,#fff 60%,${c})`, borderRadius:'8px', boxShadow:`0 0 14px ${c}`});
+    const base = `translate(0,-50%) rotate(${ang}rad)`;
+    await done(d.animate([{transform:base+' scaleX(0)',opacity:1},{transform:base+' scaleX(1)',opacity:1,offset:.35},{transform:base+' scaleX(1)',opacity:1,offset:.8},{transform:base+' scaleX(1)',opacity:0}], {duration:700}));
+    d.remove(); hit(card, c); flash(card, c, .3);
+  },
+  async lunge(card, c){ await lunge(card, 700, c); },
+  async dash(card, c){
+    const a = centre(card, card.player);
+    for (let i = 0; i < 4; i++){
+      const d = mk(card, {left:(a.x-30)+'px', top:(a.y-24+i*14)+'px', width:'70px', height:'3px', background:'#fff', borderRadius:'2px', opacity:.8});
+      d.animate([{transform:'translateX(0)',opacity:.9},{transform:'translateX(-40px)',opacity:0}], {duration:380}).finished.then(() => d.remove(), () => d.remove());
+    }
+    await lunge(card, 420, c);
+  },
+  async pillars(card, c){
+    const p = centre(card, card.enemy);
+    flash(card, '#fff', .3);
+    const ds = [-34,-12,12,34].map((dx, i) => {
+      const d = mk(card, {left:(p.x+dx-6)+'px', top:'0', width:'12px', height:(p.y+30)+'px', background:`linear-gradient(180deg,transparent,${c} 30%,#fff)`, boxShadow:`0 0 14px ${c}`, borderRadius:'6px'});
+      return done(d.animate([{transform:'scaleY(0)',transformOrigin:'50% 0',opacity:0},{transform:'scaleY(1)',opacity:1,offset:.3},{opacity:1,offset:.7},{opacity:0}], {duration:700, delay:i*90, fill:'backwards'})).then(() => d.remove());
+    });
+    await sleep(380); hit(card, c); burst(card, p, '#fff', 14); await Promise.all(ds);
+  },
+  async aura(card, c){
+    const p = centre(card, card.player);
+    for (let i = 0; i < 3; i++){
+      const d = mk(card, {left:p.x+'px', top:p.y+'px', width:'80px', height:'80px', borderRadius:'50%', border:'4px solid '+c, boxShadow:`0 0 14px ${c}, inset 0 0 14px ${c}`});
+      d.animate([{transform:'translate(-50%,-50%) scale(1.5)',opacity:0},{transform:'translate(-50%,-50%) scale(.6)',opacity:.9,offset:.6},{transform:'translate(-50%,-50%) scale(.4)',opacity:0}], {duration:760}).finished.then(() => d.remove(), () => d.remove());
+      await sleep(170);
+    }
+    burst(card, p, c, 10); card.player.animate([{filter:'brightness(1)'},{filter:'brightness(1.8)'},{filter:'brightness(1)'}], {duration:600}); await sleep(300);
+  },
+  async hearts(card, c){
+    const a = centre(card, card.player), b = centre(card, card.enemy);
+    for (let i = 0; i < 6; i++){
+      const d = mk(card, {left:a.x+'px', top:a.y+'px', color:c, font:'900 20px system-ui', textShadow:'0 0 6px #fff'}); d.textContent = '♥';
+      const oy = (Math.random()-.5)*50;
+      d.animate([{transform:'translate(-50%,-50%) scale(.6)',opacity:1},{transform:`translate(calc(-50% + ${b.x-a.x}px), calc(-50% + ${b.y-a.y+oy}px)) scale(1.3)`,opacity:0}], {duration:900, delay:i*110, easing:'ease-in', fill:'backwards'}).finished.then(() => d.remove(), () => d.remove());
+    }
+    await sleep(1000); hit(card, c);
+  },
+  async tera(card, c){
+    const a = centre(card, card.player), b = centre(card, card.enemy);
+    const d = mk(card, {left:a.x+'px', top:a.y+'px', width:'34px', height:'34px', borderRadius:'50%', background:'conic-gradient(#ff6b6b,#ffd93d,#6bcb77,#4d96ff,#c77dff,#ff6b6b)', boxShadow:'0 0 20px #fff'});
+    d.animate([{transform:'translate(-50%,-50%) rotate(0) scale(.5)'},{transform:`translate(calc(-50% + ${b.x-a.x}px), calc(-50% + ${b.y-a.y}px)) rotate(720deg) scale(1.6)`}], {duration:650, easing:'ease-in', fill:'forwards'}).finished.then(() => {}, () => {});
+    await sleep(640); d.remove(); flash(card, '#fff', .4); hit(card, '#c77dff'); burst(card, b, '#ffd93d', 14);
+  }
+};
+function typeText(el, text){
+  clearInterval(el._t);
+  if (REDUCED){ el.textContent = text; return; }
+  el.textContent = ''; let i = 0;
+  el._t = setInterval(() => { el.textContent = text.slice(0, ++i); if (i >= text.length) clearInterval(el._t); }, 20);
+}
+async function useMove(card, idx, preview){
+  if (card.busy) return; card.busy = true;
+  const sp = card.sp, mv = sp.moves[idx];
+  typeText(card.l1, `${sp.n} used ${mv[0]}!` + (preview ? ' (preview)' : ''));
+  if (!REDUCED){ try { await FX[mv[1]](card, mv[2]); } catch(e){} }
+  if (!preview && Math.random() < .3) { floatText(card, 'Super effective!', '#ffe14a'); }
+  card.busy = false;
+}
+function attackTick(card){
+  if (card.kind !== 'working') return;
+  card.tick = (card.tick || 0) + 1;
+  let idx = slotFor(card.s.detail);
+  if (card.tick % 3 === 0) idx = Math.floor(Math.random() * 4);
+  useMove(card, idx, false);
+}
+
+/* ---------------- cards ---------------- */
+const cards = new Map();
+let firstLoad = true;
+/* ---------------- scenery ---------------- */
+const TERR = [
+  {k:'grass',   bg:'linear-gradient(180deg,#7ec8ff,#e3f5ff 56%,#79c47c 56%,#4c9a58)', plat:'rgba(20,60,30,.28)'},
+  {k:'beach',   bg:'linear-gradient(180deg,#5ccbff,#dff7ff 44%,#3fb8ea 44%,#2a9bd0 55%,#f4dca0 55%,#dfc07d)', plat:'rgba(120,90,30,.28)'},
+  {k:'desert',  bg:'linear-gradient(180deg,#ffb066,#ffe6bd 56%,#ebbf74 56%,#c99a4e)', plat:'rgba(110,70,20,.3)'},
+  {k:'snow',    bg:'linear-gradient(180deg,#9fc1e6,#eef6ff 56%,#f7fbff 56%,#cde0f2)', plat:'rgba(70,100,140,.25)'},
+  {k:'forest',  bg:'linear-gradient(180deg,#4f8f6a,#cfe9c9 56%,#3f8a4a 56%,#2b6a38)', plat:'rgba(10,50,20,.35)'},
+  {k:'cave',    bg:'linear-gradient(180deg,#252a40,#4a4f6b 56%,#6f6e7c 56%,#46464f)', plat:'rgba(0,0,0,.35)'},
+  {k:'volcano', bg:'linear-gradient(180deg,#34181a,#b44a2b 56%,#4d2b25 56%,#2a1612)', plat:'rgba(0,0,0,.4)'},
+  {k:'night',   bg:'linear-gradient(180deg,#0c1738,#2a4170 56%,#2c5a3e 56%,#1b3b2a)', plat:'rgba(0,0,0,.4)'},
+  {k:'space',   bg:'linear-gradient(180deg,#090720,#2a1a60 58%,#4a3a95 58%,#2b2068)', plat:'rgba(180,160,255,.25)'},
+  {k:'sunset',  bg:'linear-gradient(180deg,#ff6f61,#ffd29a 52%,#7a9a5a 52%,#4d7a45)', plat:'rgba(40,40,10,.3)'}
+];
+function terrIndex(card){
+  try { const m = JSON.parse(localStorage.getItem('pokegent-terr') || '{}'); if (Number.isInteger(m[card.id])) return m[card.id] % TERR.length; } catch(e){}
+  let h = 0; for (const ch of card.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return h % TERR.length;
+}
+function saveTerr(id, i){
+  try { const m = JSON.parse(localStorage.getItem('pokegent-terr') || '{}'); m[id] = i; localStorage.setItem('pokegent-terr', JSON.stringify(m)); } catch(e){}
+}
+function applyTerr(card, i){
+  const t = TERR[i]; card.terr = i;
+  card.scene.style.background = t.bg; card.scene.style.setProperty('--plat', t.plat); card.scene.dataset.t = t.k;
+}
+
+function buildCard(s){
+  const el = document.createElement('div'); el.className = 'card';
+  el.innerHTML = `
+    <div class="scene">
+      <div class="plat e"></div><div class="plat p"></div>
+      <button class="terr" type="button" title="Change scenery" aria-label="Change scenery">🌄</button>
+      <div class="mon e"><span class="bob"></span></div>
+      <div class="mon p"><span class="bob"></span></div>
+      <div class="bang">!</div>
+      <div class="hpbox e"><div class="row"><span class="en"></span><span class="tag">TASK</span></div><div class="bar hp"><i></i></div></div>
+      <div class="hpbox p"><div class="row"><span class="pn"></span><span class="lv"></span></div><div class="bar xp"><i></i></div></div>
+      <div class="banner"><span class="pill"></span><span class="when"></span><span class="nextchip" hidden>★ Next move ready</span></div>
+      <div class="fxl"></div>
+    </div>
+    <div class="msg"><span class="l1"></span><span class="l2"></span></div>
+    <div class="clock"></div>
+    <div class="tline"><span class="tk">Task</span><span class="tt" title="Click to show all"></span></div>
+    <details class="feed" open><summary>Live feed</summary><div class="fl"></div><div class="fnote"></div></details>
+    <div class="chain" hidden></div>
+    <div class="reco" hidden></div>
+    <div class="btns"><button class="talk primary" title="Talk to Nurse Joy: read the report and ask follow-up questions">${ICON_CENTER}Talk</button><button class="stop danger" title="Call it back to its ball: stops the agent, what it found is kept">${ICON_RETURN}Return</button><button class="rm danger" title="Run away: removes this card from the list">👟 Run</button></div>
+    <div class="mvcap">Moves · each runs a real Claude skill</div>
+    <div class="moves"></div>`;
+  const card = {id:s.id, clock:el.querySelector('.clock'), taskEl:el.querySelector('.tt'), feedEl:el.querySelector('.feed'), flEl:el.querySelector('.fl'), fnote:el.querySelector('.fnote'), el, scene:el.querySelector('.scene'), fxl:el.querySelector('.fxl'),
+    enemy:el.querySelector('.mon.e'), player:el.querySelector('.mon.p'),
+    l1:el.querySelector('.l1'), l2:el.querySelector('.l2'), hpbar:el.querySelector('.hp i'), xpbar:el.querySelector('.xp i'),
+    lv:el.querySelector('.lv'), movesEl:el.querySelector('.moves'), pill:el.querySelector('.pill'), when:el.querySelector('.when'), stopBtn:el.querySelector('.stop'), kind:null, model:null, tick:0};
+  card.taskEl.onclick = () => card.taskEl.classList.toggle('open');
+  el.querySelector('.talk').onclick = () => openTalk(card);
+  el.querySelector('.stop').onclick = () => act('stop', card.s, 'Call ' + card.sp.n + ' back to its ball? The agent stops now; what it already found is kept.');
+  el.querySelector('.rm').onclick = () => act('remove', card.s, 'Run away from ' + card.nick + '? The card leaves this list. If it had its own private copy of the repo and no unsaved work, that copy is deleted too. The conversation itself stays in Claude.');
+  el.querySelector('.terr').onclick = () => { const i = ((card.terr || 0) + 1) % TERR.length; applyTerr(card, i); saveTerr(card.id, i); if (!REDUCED) flash(card, '#fff', .45); };
+  applyTerr(card, terrIndex(card));
+  return card;
+}
+/* ---------------- recommended next move ---------------- */
+const TM_POOL = ['Swords Dance', 'Nasty Plot', 'Agility', 'Substitute', 'Protect', 'Rest', 'Helping Hand', 'Work Up'];
+function tmMove(name){ let h = 0; for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return TM_POOL[h % TM_POOL.length]; }   // masks one of your own skills as a Pokémon move
+async function requestReco(card){
+  card.rec = 'loading'; applyReco(card);
+  try { card.rec = await api('/api/recommend', {method:'POST', body: JSON.stringify({id: card.id})}); } catch(e){ card.rec = null; }
+  applyReco(card);
+}
+function applyReco(card){
+  const row = card.el.querySelector('.reco'), grid = card.movesEl, r = card.rec, chip = card.el.querySelector('.nextchip');
+  [...grid.children].forEach(b => b.classList.remove('rec'));
+  row.classList.remove('hot'); chip.hidden = true;
+  if (!r){ row.hidden = true; return; }
+  row.hidden = false; row.replaceChildren();
+  if (r === 'loading'){ row.textContent = '🔮 Choosing the best next move…'; return; }
+  if (!r.picks.length){ row.textContent = `🔮 ${card.sp.n} sees no follow-up move that fits right now.`; return; }
+  row.classList.add('hot'); chip.hidden = false;
+  const head = document.createElement('div'); head.className = 'rhead'; head.textContent = `★ Recommended next move for ${card.sp.n}`; row.appendChild(head);
+  r.picks.forEach(p => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'recbtn';
+    let name, label, color, open;
+    if (p.kind === 'slot'){
+      const sk = SKILLS.find(x => x.slot === p.slot) || {label: 'skill'};
+      name = card.sp.moves[p.slot][0]; label = sk.label; color = card.sp.moves[p.slot][2];
+      if (grid.children[p.slot]) grid.children[p.slot].classList.add('rec');
+      open = () => openMove(card, p.slot);
+    } else {
+      name = 'TM · ' + tmMove(p.name); label = p.name; color = 'linear-gradient(135deg,#ffe9a6,#ffc94d)';
+      open = () => openMove(card, 0, 'user:' + p.name);
+    }
+    b.style.background = color;
+    const t = document.createElement('b'); t.textContent = `${name}  ·  ${label}`;
+    const sm = document.createElement('small'); sm.textContent = p.why;
+    b.append(t, sm); b.onclick = open; row.appendChild(b);
+  });
+}
+/* ---------------- Auto-Battle trail ---------------- */
+async function chainAct(card, action){
+  try { await api('/api/chain', {method:'POST', body: JSON.stringify({id: card.s.chain.id, action})}); toast(action === 'approve' ? 'Go!' : 'Auto-Battle stopped'); }
+  catch(e){ alert(e.message); }
+  refresh();
+}
+function applyChain(card){
+  const row = card.el.querySelector('.chain'), c = card.s.chain;
+  const sig = JSON.stringify(c);
+  if (card.chainSig === sig) return; card.chainSig = sig;
+  if (!c){ row.hidden = true; row.replaceChildren(); return; }
+  row.hidden = false; row.replaceChildren(); row.className = 'chain ' + c.status;
+  const head = document.createElement('div'); head.className = 'chead2';
+  head.textContent = `🤖 Auto-Battle · round ${c.round} of ${c.max}` + (c.status === 'done' ? ' · finished' : c.status === 'stopped' ? ' · stopped' : '');
+  row.appendChild(head);
+  const trail = document.createElement('div'); trail.className = 'trail';
+  trail.textContent = c.trail.map(t => `${speciesFor(t.model).n} · ${t.label}`).join('  →  ');
+  row.appendChild(trail);
+  if (c.isLast && c.note){ const n = document.createElement('div'); n.className = 'cnote'; n.textContent = c.note; row.appendChild(n); }
+  if (c.isLast && (c.status === 'running' || c.status === 'paused')){
+    const bt = document.createElement('div'); bt.className = 'cbtns';
+    if (c.pending){
+      const a = document.createElement('button'); a.type = 'button'; a.className = 'primary'; a.textContent = `Go: ${speciesFor(c.pending.model).n} · ${c.pending.label}`; a.onclick = () => chainAct(card, 'approve'); bt.appendChild(a);
+    }
+    const x = document.createElement('button'); x.type = 'button'; x.textContent = 'Stop Auto-Battle'; x.onclick = () => chainAct(card, 'stop'); bt.appendChild(x);
+    row.appendChild(bt);
+  }
+}
+function setSpecies(card, sp){
+  card.sp = sp;
+  card.scene.style.setProperty('--sky1', sp.sky[0]); card.scene.style.setProperty('--sky2', sp.sky[1]);
+  const bob = card.player.querySelector('.bob'); bob.replaceChildren(monImg(sp.id, sp.e));
+  card.el.querySelector('.pn').textContent = sp.n.toUpperCase();   // my Pokémon = the agent (model)
+  card.el.querySelector('.en').textContent = card.nick.slice(0, 16).toUpperCase();   // the wild Ditto = the task
+  card.movesEl.replaceChildren(...sp.moves.map((m, i) => {
+    const sk = SKILLS.find(x => x.slot === i) || {label: '(no skill set)', desc: ''};
+    const b = document.createElement('button'); b.className = 'mv'; b.style.background = m[2]; b.type = 'button';
+    b.innerHTML = '<span></span><small></small>'; b.firstChild.textContent = m[0]; b.lastChild.textContent = SLOT_ICON[i].split(' ')[0] + ' ' + sk.label;
+    b.title = sk.desc; b.onclick = () => openMove(card, i); return b;
+  }));
+  applyReco(card);
+}
+function enter(card){
+  if (REDUCED) return;
+  const p = card.player; p.style.opacity = '0';
+  const sc = card.scene.getBoundingClientRect(), tgt = centre(card, p);
+  const ball = document.createElement('div'); ball.className = 'ball'; card.scene.appendChild(ball);
+  ball.style.left = '4px'; ball.style.top = (sc.height - 40) + 'px';
+  const dx = tgt.x - 15, dy = tgt.y - (sc.height - 29);
+  ball.animate([{transform:'translate(0,0) rotate(0)'},{transform:`translate(${dx*.55}px,${dy-50}px) rotate(300deg)`,offset:.5},{transform:`translate(${dx}px,${dy}px) rotate(640deg)`}], {duration:750, easing:'ease-in-out', fill:'forwards'}).finished.then(async () => {
+    ball.remove(); flash(card, '#fff', .8);
+    p.style.opacity = '1';
+    p.animate([{transform:'scale(.1)',filter:'brightness(4)'},{transform:'scale(1.15)',filter:'brightness(2)',offset:.6},{transform:'scale(1)',filter:'brightness(1)'}], {duration:600});
+    burst(card, tgt, '#ffffff', 12);
+  }, () => { p.style.opacity = '1'; });
+}
+function sync(card, s, isNew){
+  const k = kind(s.state), prev = card.kind, sp = speciesFor(s.model), nick = s.name;
+  card.s = s; card.nick = nick;
+  if (!card.sp || card.sp !== sp || card.lastNick !== nick){ card.lastNick = nick; setSpecies(card, sp); }
+  if (!card.foe) applyFoe(card);
+  card.el.className = 'card ' + k;
+  card.pill.textContent = LABEL[k];
+  card.when.textContent = ago(s.updatedAt || s.createdAt);
+  { const it = String(s.intent || ''), t = it.includes('\n\nTask: ') ? it.split('\n\nTask: ').slice(1).join('\n\nTask: ') : it; card.taskEl.textContent = t.trim().slice(0, 1500) || '(no task text)'; }
+  tickClock(card);
+  card.stopBtn.disabled = !(k === 'working' || k === 'needs');
+  applyChain(card);
+  if (k === 'done' && !card.recAsked && !s.chain && (prev === 'working' || Date.now() - new Date(s.updatedAt || 0) < 30 * 60 * 1000)){ card.recAsked = true; requestReco(card); }
+  const level = Math.min(100, 5 + Math.floor((s.tokens || 0) / 400));
+  card.lv.textContent = 'Lv.' + level;
+  card.xpbar.style.width = Math.min(100, ((s.tokens || 0) % 400) / 4) + '%';
+  const role = ROLE[s.role] || s.role || 'Trainer’s pick';
+  const act = (s.detail || '').trim();
+  // enemy HP: decorative countdown while working
+  const elapsed = Math.max(0, Date.now() - new Date(s.createdAt || Date.now()));
+  let hp = 100;
+  if (k === 'working' || k === 'needs') hp = Math.max(8, 100 * Math.exp(-elapsed / 80000));
+  if (k === 'done') hp = 0;
+  if (k === 'stopped') hp = Math.max(8, 100 * Math.exp(-elapsed / 80000));
+  card.hpbar.style.width = hp + '%'; card.hpbar.style.background = hp > 50 ? '#3ecf8e' : hp > 20 ? '#ffcb05' : '#ee4b4b';
+  card.enemy.classList.toggle('fainted', k === 'done');
+  card.l2.textContent = act ? '▸ ' + act : '▸ ' + role;
+  if (k !== prev){
+    card.kind = k; clearInterval(card.timer);
+    if (!REDUCED) card.pill.animate([{transform:'scale(.5)',opacity:0},{transform:'scale(1.2)',opacity:1,offset:.6},{transform:'scale(1)'}], {duration:450});
+    if (k === 'working'){
+      if (isNew && !firstLoad){ typeText(card.l1, `Go! ${sp.n}!`); enter(card); setTimeout(() => attackTick(card), 1600); }
+      else typeText(card.l1, `${sp.n} is battling the wild ${card.foe.n}!`);
+      card.timer = setInterval(() => attackTick(card), 2700);
+    } else if (k === 'done'){
+      typeText(card.l1, `The wild ${card.foe.n} fainted! ${sp.n} gained ${(s.tokens || 0).toLocaleString()} Exp. Points!`);
+      if (prev === 'working' && !REDUCED){ card.player.classList.add('tera'); flash(card, '#fff', .7); burst(card, centre(card, card.player), sp.moves[0][2], 16); setTimeout(() => card.player.classList.remove('tera'), 3400); }
+    } else if (k === 'needs'){
+      typeText(card.l1, `${sp.n} is waiting for your command!`);
+    } else {
+      typeText(card.l1, `${sp.n} fainted…`);
+    }
+  }
+}
+/* ---------------- time spent + live feed ---------------- */
+function fmtDur(ms){
+  const s = Math.max(0, Math.round(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), r = s % 60;
+  return h ? `${h}h ${m}m ${r}s` : m ? `${m}m ${String(r).padStart(2, '0')}s` : `${r}s`;
+}
+function tickClock(card){
+  const s = card.s; if (!s) return;
+  const k = kind(s.state), start = new Date(s.createdAt || Date.now());
+  if (k === 'working') card.clock.textContent = '⏱ Thinking for ' + fmtDur(Date.now() - start);
+  else if (k === 'needs') card.clock.textContent = '⏱ Waiting for you · worked ' + fmtDur(new Date(s.updatedAt || Date.now()) - start);
+  else card.clock.textContent = (k === 'done' ? '⏱ Took ' : '⏱ Ran ') + fmtDur(new Date(s.updatedAt || Date.now()) - start);
+}
+setInterval(() => { for (const c of cards.values()) tickClock(c); }, 1000);
+async function pullFeed(card){
+  if (card.feedBusy || !card.feedEl.open) return; card.feedBusy = true;
+  try{
+    const f = await api('/api/feed?id=' + encodeURIComponent(card.id));
+    const rows = f.events.slice(-10).map(e => { const d = document.createElement('div'); d.className = e.k; d.textContent = (e.k === 'tool' ? '🛠 ' : e.k === 'think' ? '💭 ' : '💬 ') + e.t; return d; });
+    const stick = card.flEl.scrollTop + card.flEl.clientHeight >= card.flEl.scrollHeight - 8;
+    card.flEl.replaceChildren(...(rows.length ? rows : [Object.assign(document.createElement('div'), {className:'tool', textContent:'Nothing yet…'})]));
+    if (stick) card.flEl.scrollTop = card.flEl.scrollHeight;
+    card.fnote.textContent = f.note || (f.live ? 'Claude Code keeps its raw thinking hidden. This shows what the agent says and does, as it happens.' : '');
+  }catch(e){} finally { card.feedBusy = false; }
+}
+setInterval(() => { for (const c of cards.values()){ const k = c.s && kind(c.s.state); if (k === 'working' || k === 'needs' || !c.feedDone){ pullFeed(c); if (k === 'done' || k === 'stopped') c.feedDone = true; } } }, 3000);
+/* ---------------- markdown (small and safe: everything is escaped first) ---------------- */
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function mdInline(s){
+  let t = esc(s); const codes = [];
+  t = t.replace(/`([^`]+)`/g, (m, c) => { codes.push(c); return '\u0000' + (codes.length - 1) + '\u0000'; });
+  t = t.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/__([^_]+)__/g, '<strong>$1</strong>');
+  t = t.replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?!\*)/g, '$1<em>$2</em>');
+  t = t.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  return t.replace(/\u0000(\d+)\u0000/g, (m, i) => '<code>' + codes[i] + '</code>');
+}
+function mdCells(l){ return l.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim()); }
+function renderMd(src){
+  const lines = String(src).replace(/\r/g, '').split('\n'), out = [];
+  const isBlock = l => /^(#{1,6}\s|```|\s*>|\s*[-*+]\s+|\s*\d+[.)]\s+|\s*(---|\*\*\*|___)\s*$|\s*\|.*\|\s*$)/.test(l);
+  let i = 0;
+  while (i < lines.length){
+    const l = lines[i]; let m;
+    if (/^```/.test(l)){ const buf = []; i++; while (i < lines.length && !/^```/.test(lines[i])) buf.push(lines[i++]); i++; out.push('<pre><code>' + esc(buf.join('\n')) + '</code></pre>'); continue; }
+    if ((m = l.match(/^(#{1,6})\s+(.*)$/))){ const n = Math.min(m[1].length + 2, 6); out.push(`<h${n}>${mdInline(m[2])}</h${n}>`); i++; continue; }
+    if (/^\s*(---|\*\*\*|___)\s*$/.test(l)){ out.push('<hr>'); i++; continue; }
+    if (/^\s*>/.test(l)){ const buf = []; while (i < lines.length && /^\s*>/.test(lines[i])) buf.push(lines[i++].replace(/^\s*>\s?/, '')); out.push('<blockquote>' + mdInline(buf.join(' ')) + '</blockquote>'); continue; }
+    if (/^\s*\|.*\|\s*$/.test(l) && i + 1 < lines.length && /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(lines[i + 1])){
+      const head = mdCells(l); i += 2; const rows = [];
+      while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) rows.push(mdCells(lines[i++]));
+      out.push('<table><thead><tr>' + head.map(c => `<th>${mdInline(c)}</th>`).join('') + '</tr></thead><tbody>' + rows.map(r => '<tr>' + r.map(c => `<td>${mdInline(c)}</td>`).join('') + '</tr>').join('') + '</tbody></table>');
+      continue;
+    }
+    if (/^\s*[-*+]\s+/.test(l) || /^\s*\d+[.)]\s+/.test(l)){
+      const ordered = /^\s*\d+[.)]\s+/.test(l), tag = ordered ? 'ol' : 'ul', items = [];
+      while (i < lines.length && (ordered ? /^\s*\d+[.)]\s+/.test(lines[i]) : /^\s*[-*+]\s+/.test(lines[i]))){
+        const mm = lines[i].match(/^(\s*)(?:[-*+]|\d+[.)])\s+(.*)$/);
+        items.push(`<li style="margin-left:${Math.min(Math.floor(mm[1].length / 2), 4) * 14}px">${mdInline(mm[2])}</li>`); i++;
+      }
+      out.push(`<${tag}>${items.join('')}</${tag}>`); continue;
+    }
+    if (!l.trim()){ i++; continue; }
+    const buf = [l]; i++;
+    while (i < lines.length && lines[i].trim() && !isBlock(lines[i])) buf.push(lines[i++]);
+    out.push('<p>' + mdInline(buf.join(' ')) + '</p>');
+  }
+  return out.join('');
+}
+function setAgentText(el, text){ el.className = 'md'; el.innerHTML = renderMd(text); }
+
+/* ---------------- conversation ---------------- */
+let talkCard = null, chatTimer = null, chatShown = '', chatIsBusy = false;
+function bubble(role, text, who){
+  const d = document.createElement('div'); d.className = 'bub ' + role;
+  const w = document.createElement('div'); w.className = 'who'; w.textContent = who || (role === 'you' ? 'You' : talkCard.nick);
+  const t = document.createElement('div');
+  if (role === 'agent') setAgentText(t, text); else t.textContent = text;
+  d.append(w, t);
+  $('chatlog').appendChild(d); $('chatlog').scrollTop = 1e9; return d;
+}
+function setTalkState(){
+  if (!talkCard) return;
+  const k = talkCard.kind, dev = talkCard.s.role === 'devin';
+  $('chatin').disabled = chatIsBusy; $('chatgo').disabled = chatIsBusy;
+  $('chattell').disabled = chatIsBusy || dev || k === 'working'; $('chattell').title = dev ? 'Devin jobs cannot be continued here' : k === 'working' ? 'Wait until it stops or needs you' : 'Send your reply to the agent itself so it continues the task';
+  $('tnote').textContent = (k === 'working' ? 'It is still battling. You can ask now: the answer comes from what it has done so far, and it does not interrupt the agent. ' : k === 'needs' ? (talkCard.s.ask ? 'It is asking you a question: answer it in the yellow box above. ' : 'It is waiting for your approval (answer that in the Claude desktop app). You can still ask about what it did. ') : '')
+    + (dev ? 'Devin does not show steps, so answers come from the task and its output. Read-only.' : 'The chat is read-only: it can read and search files but cannot change anything. Each answer costs a few cents at most.');
+}
+
+async function chatPoll(card){
+  clearTimeout(chatTimer);
+  if (talkCard !== card || !$('talkdlg').open) return;
+  let r; try { r = await api('/api/chat?id=' + card.id); } catch(e){ chatTimer = setTimeout(() => chatPoll(card), 3000); return; }
+  chatIsBusy = !!r.busy;
+  const sig = r.turns.length + ':' + r.busy;
+  if (sig !== chatShown){
+    chatShown = sig;
+    [...$('chatlog').querySelectorAll('.bub:not(.report)')].forEach(n => n.remove());
+    r.turns.forEach(t => { const d = bubble(t.role === 'you' ? 'you' : 'agent', t.text, t.role === 'error' ? 'Could not answer' : undefined); if (t.role === 'error'){ d.classList.add('err'); d.lastChild.textContent = '⚠ ' + t.text; } });
+    if (r.busy){ const w = bubble('agent', 'thinking…'); w.classList.add('wait'); w.id = 'chatwait'; }
+  }
+  const w = $('chatwait');
+  if (w && r.busy) w.lastChild.textContent = 'thinking… ' + (r.since ? Math.round((Date.now() - r.since) / 1000) + 's' : '') + ' (you can close this window; the answer will be here when you come back)';
+  $('chatgo').disabled = r.busy; $('chatin').disabled = r.busy;
+  if (r.busy) chatTimer = setTimeout(() => chatPoll(card), 2000);
+  else { setTalkState(); }
+}
+
+/* ---------------- the agent's own question ---------------- */
+let askPicks = [];
+function renderAsk(card){
+  const box = $('askbox'), ask = card.s.ask;
+  if (!ask || !ask.length){ box.hidden = true; box.replaceChildren(); return; }
+  askPicks = ask.map(() => new Set());
+  box.hidden = false; box.replaceChildren();
+  const h = document.createElement('h4'); h.textContent = 'This agent is asking you a question'; box.appendChild(h);
+  const p = document.createElement('div'); p.textContent = 'Typing a free-text reply does not answer it, so the agent just asks again. Pick an answer below. If none fits, type your own answer in the box at the bottom and press Send my answers.'; p.style.color = 'var(--muted)'; box.appendChild(p);
+  ask.forEach((q, qi) => {
+    const qd = document.createElement('div'); qd.className = 'q'; qd.textContent = q.question; box.appendChild(qd);
+    const row = document.createElement('div'); row.className = 'opts';
+    q.options.forEach(o => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'opt';
+      b.textContent = o.label; if (o.description){ const sm = document.createElement('small'); sm.textContent = o.description; b.appendChild(sm); }
+      b.onclick = () => { const set = askPicks[qi]; if (!q.multiSelect) { set.clear(); row.querySelectorAll('.opt').forEach(x => x.classList.remove('on')); } if (set.has(o.label)){ set.delete(o.label); b.classList.remove('on'); } else { set.add(o.label); b.classList.add('on'); } };
+      row.appendChild(b);
+    });
+    box.appendChild(row);
+  });
+  const note = document.createElement('div'); note.className = 'tnote'; note.style.marginTop = '8px'; note.textContent = 'Anything extra (a folder name, for example) goes in the box below. It is added to your answer.'; box.appendChild(note);
+  const send = document.createElement('button'); send.type = 'button'; send.className = 'primary send'; send.textContent = 'Send my answers';
+  send.onclick = async () => {
+    const extra = $('chatin').value.trim();
+    const parts = ask.map((q, qi) => 'Q: ' + q.question + '\nA: ' + ([...askPicks[qi]].join(', ') || '(no choice)')).join('\n\n') + (extra ? '\n\nExtra: ' + extra : '');
+    if (askPicks.every(s => !s.size) && !extra){ toast('Pick an answer first'); return; }
+    send.disabled = true;
+    try { await api('/api/reply', {method:'POST', body: JSON.stringify({id: card.id, message: parts, mode: $('tellmode').value, model: $('tellmodel').value})}); $('chatin').value = ''; $('talkdlg').close(); toast('Answer sent. The agent is back in battle.'); refresh(); }
+    catch(e){ const d = bubble('agent', '⚠ ' + e.message); d.classList.add('err'); send.disabled = false; }
+  };
+  box.appendChild(send);
+}
+async function openTalk(card){
+  talkCard = card; chatShown = ''; chatIsBusy = false;
+  $('ttitle').textContent = `${card.nick} · ${card.sp.n}`;
+  $('chatlog').replaceChildren(); renderAsk(card); setTalkState(); $('talkdlg').showModal();
+  try { bubble('agent', (await api('/api/peek?id=' + card.id)).text, 'Latest report').classList.add('report'); } catch(e){ bubble('agent', e.message, 'Latest report').classList.add('report'); }
+  await chatPoll(card);
+  if (!$('chatin').disabled) $('chatin').focus();
+}
+$('talkdlg').addEventListener('close', () => clearTimeout(chatTimer));
+$('chattell').onclick = async () => {
+  const text = $('chatin').value.trim(); if (!text || !talkCard) return;
+  const card = talkCard; $('chattell').disabled = true;
+  try { await api('/api/reply', {method:'POST', body: JSON.stringify({id: card.id, message: text, mode: $('tellmode').value, model: $('tellmodel').value})}); $('chatin').value = ''; $('talkdlg').close(); toast(`${card.sp.n} got your message and is back in battle!`); refresh(); }
+  catch(e){ const d = bubble('agent', '⚠ ' + e.message); d.classList.add('err'); setTalkState(); }
+};
+$('chatform').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const text = $('chatin').value.trim(); if (!text || !talkCard) return;
+  const card = talkCard; $('chatgo').disabled = true; $('chatin').disabled = true;
+  try { await api('/api/chat', {method:'POST', body: JSON.stringify({id: card.id, message: text})}); $('chatin').value = ''; chatShown = ''; await chatPoll(card); }
+  catch(e){ const d = bubble('agent', '⚠ ' + e.message); d.classList.add('err'); setTalkState(); $('chatin').focus(); }
+});
+/* ---------------- skill moves ---------------- */
+let moveCtx = null;
+function openMove(card, i, pre){
+  const sk = SKILLS.find(x => x.slot === i); if (!sk) return;
+  moveCtx = {card, i, sk};
+  $('mvtitle').textContent = pre ? `${card.sp.n} learns ${tmMove(pre.slice(5))}!` : `${card.sp.n} uses ${card.sp.moves[i][0]}!`;
+  const sel = $('mvsel'); sel.replaceChildren();
+  const d0 = document.createElement('option'); d0.value = ''; d0.textContent = `${sk.label} (built-in ${sk.command})`; sel.appendChild(d0);
+  if (USER_SKILLS.length){
+    const g = document.createElement('optgroup'); g.label = 'Your installed skills';
+    USER_SKILLS.forEach(u => { const o = document.createElement('option'); o.value = 'user:' + u.name; o.textContent = u.name; g.appendChild(o); });
+    sel.appendChild(g);
+  }
+  $('mvrepo').textContent = 'Repo: ' + (card.s.repo || '?') + ' · Model: ' + card.sp.n + ' (' + (card.s.model || 'default') + ')';
+  $('mvtarget').value = ''; $('mverr').textContent = ''; $('mvgo').disabled = false;
+  if (pre) $('mvsel').value = pre;
+  renderMove(); $('movedlg').showModal();
+}
+function renderMove(){
+  const {sk} = moveCtx, v = $('mvsel').value, custom = v.startsWith('user:');
+  const u = custom ? USER_SKILLS.find(x => x.name === v.slice(5)) : null;
+  $('mvdesc').textContent = custom ? (u && u.description || '(no description)') : sk.desc;
+  $('mvedit').textContent = custom ? '' : (sk.edits ? 'It edits your local files directly (git can undo it).' : 'Read-only: it only looks and reports, it changes nothing.');
+  $('mvtlabel').textContent = custom ? 'Instructions or arguments for the skill (optional)' : "Target (optional): a file, folder, branch or PR number. Leave blank for the current branch's changes.";
+  $('mvtarget').placeholder = custom ? 'e.g. the order id or what you want done' : 'e.g. src/main/java/Foo.java';
+  $('mvtargetrow').style.display = (custom || sk.target) ? 'grid' : 'none';
+  $('mvisorow').style.display = custom ? 'flex' : 'none';
+  $('mvwarn').style.display = custom ? 'block' : 'none';
+}
+$('mvsel').onchange = renderMove;
+$('mvcancel').onclick = () => $('movedlg').close();
+$('mvgo').onclick = async () => {
+  if (!moveCtx) return;
+  const {card, i} = moveCtx; $('mvgo').disabled = true; $('mverr').textContent = 'Sending out…';
+  try {
+    const v = $('mvsel').value, custom = v.startsWith('user:');
+    await api('/api/skillmove', {method:'POST', body: JSON.stringify({id: card.id, slot: i, target: $('mvtarget').value.trim(), skill: custom ? v.slice(5) : undefined, isolate: custom ? $('mvisolate').checked : undefined})});
+    $('movedlg').close(); useMove(card, i, false); refresh();
+  } catch(e){ $('mverr').textContent = e.message; $('mvgo').disabled = false; }
+};
+
+let toastT;
+function toast(msg){
+  let t = $('toast'); if (!t){ t = document.createElement('div'); t.id = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.textContent = msg; t.className = 'show'; clearTimeout(toastT); toastT = setTimeout(() => { t.className = ''; }, 2600);
+}
+let discardCtx = null;
+async function act(what, s, q){
+  if (!confirm(q)) return;
+  try { await api('/api/' + what, {method:'POST', body: JSON.stringify({id:s.id})}); const c = cards.get(s.id); toast(what === 'stop' ? `${c ? c.sp.n : 'Pokémon'}, come back!` : 'Got away safely!'); }
+  catch(e){
+    if (what === 'remove' && e.data && e.data.blocked === 'unsaved'){ openDiscard(s, e.data.files || []); return; }
+    alert(e.message);
+  }
+  refresh();
+}
+function openDiscard(s, files){
+  discardCtx = s; $('dcfiles').textContent = files.join('\n') || '(unsaved changes)';
+  $('dctext').textContent = `${s.name} has unsaved work in its private repo copy. Running away deletes that copy, so the files below would be lost for good (they exist nowhere else).`;
+  $('dcerr').textContent = ''; $('dcgo').disabled = false; $('discarddlg').showModal();
+}
+$('dckeep').onclick = () => $('discarddlg').close();
+$('dcgo').onclick = async () => {
+  if (!discardCtx) return; $('dcgo').disabled = true; $('dcerr').textContent = 'Running…';
+  try { await api('/api/remove', {method:'POST', body: JSON.stringify({id: discardCtx.id, discard: true})}); $('discarddlg').close(); toast('Got away safely!'); refresh(); }
+  catch(e){ $('dcerr').textContent = e.message; $('dcgo').disabled = false; }
+};
+let rolesLoaded = false;
+let SKILLS = [];
+let USER_SKILLS = [];
+/* ---------------- status chips: colour, click to filter, run from many at once ---------------- */
+let FILTER = '', COUNTS = {needs:0, working:0, done:0, stopped:0};
+function renderStats(){
+  const total = COUNTS.needs + COUNTS.working + COUNTS.done + COUNTS.stopped;
+  const defs = [['all','All',total],['working','Battling',COUNTS.working],['needs','Needs you',COUNTS.needs],['done','Victories',COUNTS.done],['stopped','Fainted',COUNTS.stopped]];
+  $('stats').replaceChildren(...defs.map(([k, l, n]) => {
+    const d = document.createElement('button'); d.type = 'button'; d.className = 'stat ' + k + ((FILTER || 'all') === k ? ' on' : '');
+    d.setAttribute('aria-pressed', (FILTER || 'all') === k); d.title = k === 'all' ? 'Show every card' : 'Show only: ' + l;
+    const b = document.createElement('b'); b.textContent = n; d.append(b, l);
+    d.onclick = () => { FILTER = k === 'all' || FILTER === k ? '' : k; renderStats(); applyFilter(); }; return d; }));
+  const bulk = $('bulk'), btns = [];
+  [['done','Victories','go'],['stopped','Fainted','gof']].forEach(([k, l, cls]) => {
+    if (!COUNTS[k] || FILTER !== k) return; const b = document.createElement('button'); b.type = 'button'; b.className = cls;
+    b.textContent = `🏃 Run from all ${COUNTS[k]} ${l.toLowerCase()}`; b.onclick = () => runAll(k, l); btns.push(b);
+  });
+  bulk.replaceChildren(...btns); bulk.hidden = !btns.length;
+}
+function applyFilter(){
+  for (const c of cards.values()) if (c.s) c.el.hidden = !!FILTER && kind(c.s.state) !== FILTER;
+  const grid = $('team'); let none = grid.querySelector('.nofilter');
+  const shown = [...cards.values()].some(c => !c.el.hidden);
+  if (FILTER && cards.size && !shown){ if (!none){ none = Object.assign(document.createElement('div'), {className:'empty nofilter', textContent:'No cards in this state.'}); grid.appendChild(none); } }
+  else if (none) none.remove();
+}
+async function runAll(k, label){
+  const list = [...cards.values()].filter(c => c.s && kind(c.s.state) === k && !(c.s.chain && c.s.chain.status !== 'done' && c.s.chain.status !== 'stopped'));
+  if (!list.length) return;
+  if (!confirm(`Run away from all ${list.length} ${label.toLowerCase()}? The cards leave this list. Any card with unsaved work in its private copy is kept and skipped, so nothing is lost.`)) return;
+  let gone = 0, kept = 0, failed = 0;
+  for (const c of list){
+    try { await api('/api/remove', {method:'POST', body: JSON.stringify({id: c.id})}); gone++; }
+    catch(e){ if (e.data && e.data.blocked === 'unsaved') kept++; else failed++; }
+  }
+  toast(`Got away from ${gone}.` + (kept ? ` Kept ${kept} with unsaved work.` : '') + (failed ? ` ${failed} failed.` : ''));
+  refresh();
+}
+async function refresh(){
+  try{
+    const st = await api('/api/state');
+    $('ver').textContent = 'Running on Claude Code ' + st.claude.version;
+    SKILLS = st.skills || SKILLS;
+    const grid = $('team');
+    const ids = new Set(st.sessions.map(s => s.id));
+    for (const [id, c] of cards) if (!ids.has(id)){ clearInterval(c.timer); c.el.remove(); cards.delete(id); }
+    // oldest first so prepend leaves newest on top
+    for (const s of [...st.sessions].reverse()){
+      let c = cards.get(s.id), isNew = false;
+      if (!c){ c = buildCard(s); cards.set(s.id, c); grid.querySelector('.empty')?.remove(); grid.prepend(c.el); isNew = true; }
+      sync(c, s, isNew);
+    }
+
+    if (!st.sessions.length && !grid.querySelector('.emptyball')) grid.replaceChildren(emptyNode());
+    const counts = {needs:0, working:0, done:0, stopped:0};
+    st.sessions.forEach(s => counts[kind(s.state)]++);
+    { const bad = st.sessions.filter(x => /login reached its time limit|not logged in|please run \/login/i.test(x.detail || '')).map(x => String(x.updatedAt || ''));
+      const lastBad = bad.sort().pop() || '';   // the banner clears itself once any agent has finished after the last login error
+      const healed = !!lastBad && st.sessions.some(x => x.state === 'done' && String(x.updatedAt || '') > lastBad);
+      $('authwarn').hidden = !(st.claude && st.claude.signedIn === false) && (!lastBad || healed); }
+    COUNTS = counts; renderStats(); applyFilter();
+    if (!rolesLoaded){
+      st.roles.forEach(r => { ROLE_TOOLS[r.name] = r.tools || ''; });
+      const roles = [...st.roles].sort((a, b) => (ROLE_ORDER.indexOf(a.name) + 1 || 99) - (ROLE_ORDER.indexOf(b.name) + 1 || 99));
+      $('role').replaceChildren(...roles.map(r => { const o = document.createElement('option'); o.value = r.name; o.textContent = ROLE_LABEL[r.name] || r.name; o.title = r.description; return o; }));
+      $('folder').replaceChildren(...st.folders.map(f => { const o = document.createElement('option'); o.value = f; o.textContent = f === '.' ? 'code (all my projects)' : f; return o; }));
+      if (ROLE_TOOLS['code-writer'] !== undefined) $('role').value = 'code-writer';
+      $('folder').value = '.'; syncChrome();
+      rolesLoaded = true;
+    }
+    firstLoad = false;
+    if ($('talkdlg').open) setTalkState();
+  }catch(e){ $('team').replaceChildren(Object.assign(document.createElement('div'), {className:'empty', textContent:'Cannot reach the dashboard server: ' + e.message})); }
+}
+const DEX_PAGES = ['Who is who', 'Devin models 1/2', 'Devin models 2/2', 'Roles', 'Buttons and moves', 'How it works'];
+let dexPage = 0;
+function buildDexModels(){
+  const per = 5;
+  [['dexmodels', 0, 'Pick by job: the default (Ditto, it can be any model), very cheap for drafts and emails, a fast writer for long documents, and cheap or balanced for code. The Claude models are skipped, since Claude Code already has them.'],
+   ['dexmodels2', per, 'More choices: the top thinker, the cheapest tiny-job model, a huge-context reader, and Fusion (a Claude planner with a cheap coding helper). Auto-Battle can pick any of these by itself.']].forEach(([id, from, text]) => {
+    const box = $(id); if (box.dataset.built) return; box.dataset.built = '1';
+    const p = document.createElement('p'); p.textContent = text; box.appendChild(p);
+    const grid = document.createElement('div'); grid.className = 'mini';
+    DEVIN_TILES.slice(from, from === 0 ? per : undefined).forEach(([slug, label, note]) => {
+      const d = document.createElement('div'), sp = devinSpecies(slug), t = document.createElement('span'), bb = document.createElement('b');
+      bb.textContent = sp.n + ' · ' + label; t.append(bb, note); d.append(monImg(sp.id, sp.e), t); grid.appendChild(d);
+    });
+    box.appendChild(grid);
+  });
+}
+function showDex(i){
+  dexPage = (i + DEX_PAGES.length) % DEX_PAGES.length;
+  document.querySelectorAll('.dexpage').forEach((p, k) => { p.hidden = k !== dexPage; });
+  $('dexno').textContent = 'No.' + String(dexPage + 1).padStart(3, '0') + ' · ' + DEX_PAGES[dexPage];
+  if (dexPage === 1 || dexPage === 2) buildDexModels();
+  [...$('dexdots').children].forEach((b, k) => b.classList.toggle('on', k === dexPage));
+}
+DEX_PAGES.forEach((t, k) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', `Page ${k + 1}: ${t}`); b.onclick = () => showDex(k); $('dexdots').appendChild(b); });
+$('dexprev').onclick = () => showDex(dexPage - 1);
+$('dexnext').onclick = () => showDex(dexPage + 1);
+$('guidedlg').addEventListener('keydown', e => { if (e.key === 'ArrowRight') showDex(dexPage + 1); else if (e.key === 'ArrowLeft') showDex(dexPage - 1); });
+$('how').onclick = () => { showDex(0); $('guidedlg').showModal(); };
+
+// every pop-up gets a close button in the upper right, and a click outside it closes it
+document.querySelectorAll('dialog').forEach(d => {
+  const x = document.createElement('button'); x.type = 'button'; x.className = 'xclose'; x.setAttribute('aria-label', 'Close'); x.title = 'Close'; x.textContent = '✕';
+  x.onclick = () => d.close(); d.prepend(x);
+  d.addEventListener('mousedown', e => {
+    if (e.target !== d) return;
+    const r = d.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close();
+  });
+});
+const BALL_SVG = '<svg class="pball" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#222" stroke-width="6"/><path d="M4 50a46 46 0 0 1 92 0z" fill="#ee4b4b" stroke="#222" stroke-width="6" stroke-linejoin="round"/><path d="M22 36a32 32 0 0 1 20-14" stroke="#fff" stroke-width="5" fill="none" opacity=".55" stroke-linecap="round"/><path d="M4 50h92" stroke="#222" stroke-width="8"/><circle cx="50" cy="50" r="15" fill="#fff" stroke="#222" stroke-width="6"/><circle cx="50" cy="50" r="6" fill="#e6e6e6" stroke="#222" stroke-width="2"/></svg>';
+$('sendbtn').insertAdjacentHTML('afterbegin', BALL_SVG);
+$('go').insertAdjacentHTML('afterbegin', BALL_SVG);
+function openSend(){ $('msgout').textContent = ''; syncChrome(); $('senddlg').showModal(); }
+function throwBall(btn){
+  const ball = btn.querySelector('.pball');
+  if (REDUCED || !ball){ openSend(); return; }
+  ball.animate([{transform:'rotate(0) scale(1)'},{transform:'rotate(360deg) scale(1.35)',offset:.5},{transform:'rotate(720deg) scale(1)'}], {duration:480, easing:'ease-in-out'});
+  setTimeout(openSend, 420);
+}
+$('sendbtn').onclick = () => throwBall($('sendbtn'));
+function emptyNode(){
+  const d = document.createElement('div'); d.className = 'empty emptyball';
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'bigball'; b.setAttribute('aria-label', 'Send out a Pokémon');
+  b.innerHTML = BALL_SVG; b.onclick = () => throwBall(b);
+  const t = document.createElement('div'); t.textContent = 'No Pokémon yet. Press the Poké Ball to send one out.';
+  d.append(b, t); return d;
+}
+$('sendcancel').onclick = () => $('senddlg').close();
+function syncChrome(){
+  const restricted = !!ROLE_TOOLS[$('role').value];   // file-only roles cannot use Chrome
+  if (restricted){ $('chrome').checked = false; $('chrome').disabled = true; }
+  else if ($('chrome').disabled){ $('chrome').disabled = false; $('chrome').checked = true; }
+  $('chromehint').style.display = $('chrome').checked ? 'block' : 'none';
+  $('wt').disabled = $('folder').value === '.';   // "code" is many repos, so no single copy
+  if ($('wt').disabled) $('wt').checked = false;
+  const dv = $('role').value === 'devin';   // Devin has its own model, no Chrome, no separate copy
+  if (!dv && $('devinpick').children.length){ $('devinmodel').value = ''; [...$('devinpick').children].forEach(b => { b.classList.remove('on'); b.setAttribute('aria-checked', false); }); }
+  else if (dv && $('devinpick').children.length && !$('devinmodel').value) pickDevin('');
+  $('devinhint').style.display = dv ? 'block' : 'none';
+  $('devinmoderow').style.display = dv ? 'grid' : 'none';
+  $('devinpickrow').style.display = 'grid';
+  if (dv){ $('wt').disabled = true; $('wt').checked = false; $('chromehint').style.display = 'none'; }
+}
+$('auto').onchange = () => { $('autoopts').style.display = $('auto').checked ? 'flex' : 'none'; };
+$('role').onchange = syncChrome; $('folder').onchange = syncChrome; $('chrome').onchange = syncChrome;
+$('form').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const msg = $('msgout'); msg.className = ''; msg.textContent = 'Sending out…'; $('go').disabled = true;
+  try{
+    await api('/api/launch', {method:'POST', body: JSON.stringify({role:$('role').value, model:$('model').value, folder:$('folder').value, name:$('name').value.trim(), task:$('task').value, worktree:$('wt').checked, chrome:$('chrome').checked, autopilot:$('auto').checked, rounds:Number($('rounds').value), autoEdit:$('autoedit').checked, devinMode:$('devinmode').value, devinModel:$('devinmodel').value})});
+    msg.className = 'ok'; msg.textContent = 'Go! It is on the team now.'; $('name').value = ''; $('task').value = '';
+    $('senddlg').close(); refresh();
+  }catch(e){ msg.className = 'err'; msg.textContent = e.message; }
+  $('go').disabled = false;
+});
+refresh(); setInterval(refresh, 2000);
+</script>
+</body>
+</html>

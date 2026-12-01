@@ -1,0 +1,6 @@
+.DS_Store
+.chats.json
+.replies.json
+.chains.json
+.devin-jobs/
+node_modules/
