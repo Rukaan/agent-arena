@@ -133,7 +133,7 @@
         <div class="mon e" id="enemy"><img src="assets/132.png"></div>
         <div class="mon p" id="player"><img src="assets/448.png"></div>
         <div class="hpbox e"><div class="row"><span>FIX-LOGIN-CHECK</span><span class="tag">TASK</span></div><div class="bar"><i id="hp"></i></div></div>
-        <div class="hpbox p"><div class="row"><span>LUCARIO</span><span id="lv">Lv.7</span></div><div class="bar"><i id="xp" style="background:#4aa8ff"></i></div></div>
+        <div class="hpbox p"><div class="row"><span>LUCARIO</span><span id="lv">Lv.7</span></div><div class="bar"><i id="php" style="background:#3ecf8e"></i></div><div class="bar" style="height:3px;margin-top:2px"><i id="xp" style="background:#4aa8ff"></i></div></div>
         <div class="banner"><span class="pill" id="pill"></span><span class="when" id="when"></span><span class="nextchip" id="chip">★ Next move ready</span></div>
         <div class="fxl" id="fxl"></div>
       </div>
@@ -198,18 +198,26 @@ let st=''; for(let i=0;i<46;i++){const x=(Math.sin(i*91.7)*.5+.5)*1080,y=(Math.s
 $('stars').innerHTML=st; const stars=[...document.querySelectorAll('.star[data-i]')];
 const TILES=[['assets/133.png','Role\'s default','their own model',90,520],['assets/25.png','Haiku','fast, cheapest',395,520],['assets/448.png','Sonnet','balanced',700,520],['assets/150.png','Opus','deepest thinker',245,870],['assets/493.png','Fable','strongest, priciest',545,870]];
 $('tiles').innerHTML=TILES.map((t,i)=>`<div class="tile" id="tile${i}" style="left:${t[3]}px;top:${t[4]}px"><img src="${t[0]}"><b>${t[1]}</b><small>${t[2]}</small></div>`).join('');
-for(let i=0;i<14;i++){const d=document.createElement('div');d.className='fx';d.id='sp'+i;d.style.cssText='width:8px;height:8px;border-radius:50%;opacity:0';$('fxl').appendChild(d);}
+for(let i=0;i<23;i++){const d=document.createElement('div');d.className='fx';d.id='sp'+i;d.style.cssText='width:8px;height:8px;border-radius:50%;opacity:0';$('fxl').appendChild(d);}
 const orb=document.createElement('div');orb.className='fx';orb.id='orb';orb.style.cssText='width:30px;height:30px;border-radius:50%;opacity:0;margin:-15px 0 0 -15px';$('fxl').appendChild(orb);
+const eorb=document.createElement('div');eorb.className='fx';eorb.id='eorb';eorb.style.cssText='width:26px;height:26px;border-radius:50%;opacity:0;margin:-13px 0 0 -13px';$('fxl').appendChild(eorb);
 const beam=document.createElement('div');beam.className='fx';beam.id='beam';beam.style.cssText='height:16px;border-radius:8px;opacity:0;transform-origin:0 50%';$('fxl').appendChild(beam);
 const flashfx=document.createElement('div');flashfx.className='fx';flashfx.id='sflash';flashfx.style.cssText='inset:0;opacity:0';$('fxl').appendChild(flashfx);
 $('scene').style.background='linear-gradient(180deg,#ffb066,#ffe6bd 56%,#ebbf74 56%,#c99a4e)';
 
 const PX=77.3,PY=130,EX=246.2,EY=81;   // sprite centres inside the 316 x 196 scene
-const HITS=[[8.75,'#4aa8ff'],[9.95,'#ff7a45'],[11.45,'#d5dde8'],[12.2,'#ffffff']];
-const HP=[[7.2,100],[8.75,100],[9.0,78],[9.95,78],[10.2,52],[11.45,52],[11.7,20],[12.2,20],[12.5,0]];
-function hpAt(t){for(let i=0;i<HP.length-1;i++){const a=HP[i],b=HP[i+1];if(t>=a[0]&&t<=b[0])return lerp(a[1],b[1],eio(seg(t,a[0],b[0])));}return t<HP[0][0]?100:0;}
-const TXT=[[7.3,'Go! Lucario!','▸ starting…'],[8.0,'Lucario used Aura Sphere!','▸ Reading LoginController.java'],[9.5,'Lucario used Close Combat!','▸ Editing LoginController.java'],[10.8,'Lucario used Flash Cannon!','▸ Running the tests'],[13.15,'The wild Ditto fainted! Lucario gained 1,561 Exp. Points!','▸ login check added; all tests pass']];
-const LOG=[[8.1,'🔎 Reading LoginController.java'],[9.6,'✏️ Editing LoginController.java'],[10.9,'▶ Running the tests'],[12.4,'✅ All tests pass']];
+const HITS=[[8.75,'#4aa8ff'],[10.05,'#ff7a45'],[11.45,'#d5dde8'],[12.3,'#ffffff']];          // Lucario hits the task
+const EATK=[[9.0,9.3,9.55,'#ff6b6b'],[10.35,10.6,10.85,'#8bd450'],[11.7,11.95,12.15,'#c9a0ff']]; // the task hits back: [start, hit, end, colour]
+const HP=[[7.2,100],[8.75,100],[9.0,78],[10.05,78],[10.3,52],[11.45,52],[11.7,20],[12.3,20],[12.6,0]];
+const PHP=[[0,100],[9.3,100],[9.55,82],[10.6,82],[10.85,62],[11.95,62],[12.15,44]];            // Lucario's own HP
+function curve(A,t){for(let i=0;i<A.length-1;i++){const a=A[i],b=A[i+1];if(t>=a[0]&&t<=b[0])return lerp(a[1],b[1],eio(seg(t,a[0],b[0])));}return t<A[0][0]?A[0][1]:A[A.length-1][1];}
+const hpAt=t=>curve(HP,t);
+const TXT=[[7.3,'Go! Lucario!','▸ starting…'],[8.0,'Lucario used Aura Sphere!','▸ Reading LoginController.java'],
+  [9.0,'Ditto used Pound!','▸ ⚠ A test fails: wrong status code'],[9.6,'Lucario used Close Combat!','▸ Editing LoginController.java'],
+  [10.35,'Ditto used Struggle Bug!','▸ ⚠ Compile error: missing import'],[10.9,'Lucario used Flash Cannon!','▸ Running the tests'],
+  [11.7,'Ditto used Struggle!','▸ ⚠ A flaky test shows up'],[12.3,'It\'s super effective!','▸ ✅ Fix works, tests pass'],
+  [13.15,'The wild Ditto fainted! Lucario gained 1,561 Exp. Points!','▸ login check added; all tests pass']];
+const LOG=[[8.1,'🔎 Reading LoginController.java'],[9.1,'⚠ A test fails, fixing it'],[9.7,'✏️ Editing LoginController.java'],[10.45,'⚠ Compile error, fixing it'],[10.95,'▶ Running the tests'],[11.8,'⚠ A flaky test, re-running'],[12.5,'✅ All tests pass']];
 const CAPS=[[7.3,13.0,'Every agent <b>battles</b> its task'],[13.0,16.3,'Then it <b>recommends</b> your next move'],[16.3,19.4,'Talk · Return · Run'],[19.4,21.9,'Your built-in <b>Pokédex</b>']];
 const NOTES=[[16.7,17.4,'Talk: chat with your agent'],[17.4,18.1,'Return: call it back to its ball'],[18.1,18.9,'Run: flee the battle']];
 
@@ -266,29 +274,38 @@ function render(t){
   const done=t>=13.05; $('card').style.borderColor=done?'#3ecf8e':'#3b7bff';
   // text box
   const ph=[...TXT].reverse().find(p=>t>=p[0]);
-  if(ph){const n1=Math.floor((t-ph[0])*38);$('l1').textContent=ph[1].slice(0,Math.max(0,n1));$('l2').textContent=(t-ph[0]>.2)?ph[2]:'';}
+  if(ph){const n1=Math.floor((t-ph[0])*60);$('l1').textContent=ph[1].slice(0,Math.max(0,n1));$('l2').textContent=(t-ph[0]>.2)?ph[2]:'';}
   // banner
   const pill=$('pill');
   if(!done){pill.textContent='Battling…';pill.style.background='#3b7bff';pill.style.fontSize='15px';pill.style.transform='scale(1)';$('when').textContent='just now';$('chip').style.display='none';}
   else{pill.textContent='Victory!';pill.style.background='#2fbf71';pill.style.fontSize='22px';pill.style.padding='8px 20px';pill.style.transform=`scale(${eb(seg(t,13.05,13.5))})`;$('when').textContent='just now';$('chip').style.display=t>=14.4?'inline-block':'none';$('chip').style.transform=`scale(${1+.08*Math.sin(t*5)})`;}
   // sprites
   const bob=Math.sin(t*(done?4.5:6))*(done?-9:-4);let px=0,py=bob;
-  const lu=seg(t,9.6,10.2);if(lu>0&&lu<1){const a=lu<.45?eio(lu/.45):lu<.55?1:1-eio((lu-.55)/.45);px=(EX-PX)*.72*a;py+=(EY-PY)*.72*a;}
+  const lu=seg(t,9.7,10.3);if(lu>0&&lu<1){const a=lu<.45?eio(lu/.45):lu<.55?1:1-eio((lu-.55)/.45);px=(EX-PX)*.72*a;py+=(EY-PY)*.72*a;}
   const tera=done&&t<15.2?`drop-shadow(0 0 ${10+6*Math.sin(t*8)}px #fff) hue-rotate(${(t-13.05)*260}deg) brightness(1.3)`:'none';
-  $('player').style.transform=`translate(${px}px,${py}px)`;$('player').style.filter=tera;
+  let sx=0,pb=1;for(const [,h] of EATK){const d=t-h;if(d>0&&d<.45){sx-=Math.sin(d*70)*8*(1-d/.45);pb=Math.max(pb,1+1.2*(1-d/.45));}}
+  $('player').style.transform=`translate(${px+sx}px,${py}px)`;$('player').style.filter=tera!=='none'?tera:(pb>1?`brightness(${pb})`:'none');
   let ex=0,eb2=1;for(const [ht] of HITS){const d=t-ht;if(d>0&&d<.45){ex+=Math.sin(d*70)*9*(1-d/.45);eb2=Math.max(eb2,1+1.4*(1-d/.45));}}
-  const fa=seg(t,12.45,13.0);$('enemy').style.transform=`translate(${ex}px,${Math.sin(t*3)*-3+fa*34}px) scale(${1-fa*.2})`;$('enemy').style.opacity=1-fa;$('enemy').style.filter=`brightness(${eb2})`;
+  let lx=0,ly=0,ls=1;EATK.forEach(([s0,h,e0],i)=>{if(t<s0||t>e0)return;const u=t<h?eio(seg(t,s0,h)):1-eio(seg(t,h,e0));if(i===1){ls+=.16*Math.sin(seg(t,s0,h)*Math.PI);}else{lx+=(PX-EX)*.62*u;ly+=(PY-EY)*.62*u;ls+=.12*u;}});
+  $('enemy').style.zIndex=(lx||ly)?3:2;
+  const fa=seg(t,12.55,13.05);$('enemy').style.transform=`translate(${ex+lx}px,${Math.sin(t*3)*-3+fa*34+ly}px) scale(${(1-fa*.2)*ls})`;$('enemy').style.opacity=1-fa;$('enemy').style.filter=`brightness(${eb2})`;
   // hp + xp
   $('hp').style.width=hpAt(t)+'%';const hp=hpAt(t);$('hp').style.background=hp>50?'#3ecf8e':hp>20?'#ffcb05':'#ee4b4b';
+  $('php').style.width=curve(PHP,t)+'%';{const pv=curve(PHP,t);$('php').style.background=pv>50?'#3ecf8e':pv>20?'#ffcb05':'#ee4b4b';}
   $('xp').style.width=(20+seg(t,7.2,13.4)*72)+'%';$('lv').textContent=t>=13.4?'Lv.8':'Lv.7';
   // fx: orb
   const o=$('orb'),ou=seg(t,8.2,8.75);if(ou>0&&ou<1){o.style.opacity=1;o.style.left=lerp(PX,EX,eo(ou))+'px';o.style.top=lerp(PY,EY,eo(ou))+'px';o.style.background='radial-gradient(circle at 35% 35%,#fff,#4aa8ff 55%,transparent 72%)';o.style.boxShadow='0 0 18px #4aa8ff';o.style.transform=`scale(${.5+ou})`;}else o.style.opacity=0;
+  // fx: the task's own projectile (Struggle Bug)
+  const eo2=$('eorb'),eu=seg(t,EATK[1][0],EATK[1][1]);if(eu>0&&eu<1){eo2.style.opacity=1;eo2.style.left=lerp(EX,PX,eo(eu))+'px';eo2.style.top=lerp(EY,PY,eo(eu))+'px';eo2.style.background='radial-gradient(circle at 35% 35%,#fff,#8bd450 55%,transparent 72%)';eo2.style.boxShadow='0 0 16px #8bd450';eo2.style.transform=`scale(${.6+eu*.8})`;}else eo2.style.opacity=0;
   // fx: beam
   const bm=$('beam'),bu=seg(t,11.0,11.62);if(bu>0&&bu<1){const dx=EX-PX,dy=EY-PY,len=Math.hypot(dx,dy),ang=Math.atan2(dy,dx),k=bu<.35?bu/.35:1,fade=bu>.8?1-(bu-.8)/.2:1;bm.style.opacity=fade;bm.style.left=PX+'px';bm.style.top=(PY-8)+'px';bm.style.width=len+'px';bm.style.background='linear-gradient(90deg,transparent,#d5dde8 20%,#fff 60%,#d5dde8)';bm.style.boxShadow='0 0 14px #d5dde8';bm.style.transform=`rotate(${ang}rad) scaleX(${k})`;}else bm.style.opacity=0;
   // fx: hit sparks (4 hits x ~3 sparks) + victory burst
   let si=0;for(const [ht,col] of HITS){for(let j=0;j<3&&si<12;j++,si++){const a=(j/3)*Math.PI*2+ht;spark(si,EX,EY,Math.cos(a)*48,Math.sin(a)*48,t-ht,.5,col,9);}}
   for(let j=0;j<2;j++){const i=12+j,a=j*Math.PI+1;spark(i,PX,PY,Math.cos(a)*70,Math.sin(a)*70-20,t-13.05,.8,'#ffe27a',11);}
-  const fl=$('sflash');let fo=0;for(const [ht] of HITS){const d=t-ht;if(d>0&&d<.22)fo=Math.max(fo,.28*(1-d/.22));}fl.style.opacity=fo;fl.style.background='#fff';
+  EATK.forEach(([,h,,col],i)=>{for(let j=0;j<3;j++){const a=(j/3)*Math.PI*2+h*2;spark(14+i*3+j,PX,PY,Math.cos(a)*44,Math.sin(a)*44,t-h,.5,col,9);}});
+  const fl=$('sflash');let fo=0,fc='#fff';for(const [ht] of HITS){const d=t-ht;if(d>0&&d<.22)fo=Math.max(fo,.28*(1-d/.22));}
+  for(const [,h,,col] of EATK){const d=t-h;if(d>0&&d<.22){const v=.34*(1-d/.22);if(v>fo){fo=v;fc=col;}}}
+  fl.style.opacity=fo;fl.style.background=fc;
   // log panel (below the card during the battle)
   $('log').style.opacity=cv*vis(t,7.9,13.6,.35);
   $('log').innerHTML='<div class="h">What it is doing</div>'+LOG.filter(l=>t>=l[0]).map(l=>`<div class="ln">${l[1]}</div>`).join('');

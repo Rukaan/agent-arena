@@ -107,10 +107,13 @@ for tt in (4.6, 5.2, 5.8, 6.35): blip(tt, 1046, .2)                             
 blip(6.9, 880, .26); blip(6.97, 1318, .26)                                                     # Send out! pressed
 whoosh(7.0, 7.4, .35)
 glide(8.2, .55, 300, 900, .14, 'tri'); thump(8.75, .7)                                         # Aura Sphere
-glide(9.45, .15, 200, 600, .15, 'saw'); thump(9.95, .85)                                       # Close Combat
+whoosh(9.0, 9.28, .22); thump(9.3, .55); glide(9.3, .22, 520, 180, .1, 'square')               # Ditto: Pound
+glide(9.55, .15, 200, 600, .15, 'saw'); thump(10.05, .85)                                      # Close Combat
+glide(10.35, .25, 900, 300, .1, 'sine'); thump(10.6, .5); glide(10.6, .2, 520, 180, .1, 'square')  # Ditto: Struggle Bug
 glide(11.0, .6, 500, 2200, .1, 'saw'); thump(11.45, .8)                                        # Flash Cannon
-thump(12.2, 1.0)
-glide(12.45, .55, 700, 150, .2, 'tri')                                                         # Ditto faints
+whoosh(11.7, 11.93, .22); thump(11.95, .55); glide(11.95, .2, 520, 180, .1, 'square')          # Ditto: Struggle
+thump(12.3, 1.0)
+glide(12.55, .5, 700, 150, .2, 'tri')                                                          # Ditto faints
 for k, nm in enumerate(['C5', 'E5', 'G5', 'C6']): note(13.05 + k * .09, nm, .15, .22, 'square', .25, d=.12)   # fanfare
 for nm in ('C5', 'E5', 'G5', 'C6'): note(13.45, nm, .9, .09, 'square', .5, d=.5, sustain=.3)
 bell(14.4, .32)                                                                                # recommended move
