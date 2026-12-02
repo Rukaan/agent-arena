@@ -6,7 +6,7 @@ const path = require('path');
 const fs = require('fs');
 
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const FPS = 30, DURATION = 24.6;
+const FPS = 30, DURATION = 27.5;
 const args = process.argv.slice(2);
 const framesArg = args.indexOf('--frames');
 const out = args.find((a, i) => !a.startsWith('--') && (framesArg < 0 || i < framesArg)) || path.join(__dirname, 'pokegent-arena-story.mp4');

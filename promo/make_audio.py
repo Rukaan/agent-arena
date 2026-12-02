@@ -4,7 +4,8 @@ import sys, wave
 import numpy as np
 
 SR = 44100
-DUR = 24.6
+D = 2.9                      # battle is 5 rounds long; everything after it moves back by D
+DUR = 24.6 + D
 N = int(SR * DUR)
 rng = np.random.default_rng(7)
 buf = np.zeros(N, dtype=np.float64)
@@ -82,20 +83,20 @@ for bar in range(bars):
     t0 = bar * BEAT * 4; root, tones = CH[bar % 4]
     for s in range(16):                                   # arpeggio (16th notes)
         ts = t0 + s * BEAT / 4
-        g = layer(ts, 0, 22.2, .6, .8) * (.5 if ts < 3.2 or ts > 19.4 else .8)
+        g = layer(ts, 0, 22.2 + D, .6, .8) * (.5 if ts < 3.2 or ts > 19.4 + D else .8)
         if g > 0: note(ts, tones[[0, 1, 2, 1][s % 4]], BEAT / 4 * .9, .05 * g, 'square', .25, d=.07)
     for b in range(4):                                    # bass
-        tb = t0 + b * BEAT; g = layer(tb, 1.2, 22.4, .5, .8)
+        tb = t0 + b * BEAT; g = layer(tb, 1.2, 22.4 + D, .5, .8)
         if g > 0: note(tb, hz(root) * (2 if b == 2 else 1), BEAT * .9, .13 * g, 'tri', d=.4, sustain=.25)
-        gk = layer(tb, 3.2, 21.9, .3, .5)
-        if gk > 0 and tb < 21.9: kick(tb, .5 * gk)
+        gk = layer(tb, 3.2, 21.9 + D, .3, .5)
+        if gk > 0 and tb < 21.9 + D: kick(tb, .5 * gk)
         for h in (0, .5):                                  # hats
-            th = tb + h * BEAT; gh = layer(th, 3.2, 21.9, .3, .5)
+            th = tb + h * BEAT; gh = layer(th, 3.2, 21.9 + D, .3, .5)
             if gh > 0: noise(th, .04, .05 * gh * (1 if h == 0 else .7), d=.015)
-        gs = layer(tb, 7.2, 19.4, .2, .4)
+        gs = layer(tb, 7.2, 19.4 + D, .2, .4)
         if gs > 0 and b in (1, 3): noise(tb, .12, .22 * gs, d=.05)
     for (off, nm, ln) in MEL[bar % 4]:                    # lead melody during the battle
-        tm = t0 + off * BEAT; gm = layer(tm, 7.2, 19.4, .2, .5)
+        tm = t0 + off * BEAT; gm = layer(tm, 7.2, 19.4 + D, .2, .5)
         if gm > 0: note(tm, nm, ln * BEAT * .92, .075 * gm, 'square', .5, d=.25, sustain=.35)
 
 # ---------------------------------------------------------------- sound effects
@@ -106,24 +107,37 @@ for i in range(5): blip(3.6 + i * .12, 700 + i * 140, .16)                      
 for tt in (4.6, 5.2, 5.8, 6.35): blip(tt, 1046, .2)                                            # selection ticks
 blip(6.9, 880, .26); blip(6.97, 1318, .26)                                                     # Send out! pressed
 whoosh(7.0, 7.4, .35)
-glide(8.2, .55, 300, 900, .14, 'tri'); thump(8.75, .7)                                         # Aura Sphere
-whoosh(9.0, 9.28, .22); thump(9.3, .55); glide(9.3, .22, 520, 180, .1, 'square')               # Ditto: Pound
-glide(9.55, .15, 200, 600, .15, 'saw'); thump(10.05, .85)                                      # Close Combat
-glide(10.35, .25, 900, 300, .1, 'sine'); thump(10.6, .5); glide(10.6, .2, 520, 180, .1, 'square')  # Ditto: Struggle Bug
-glide(11.0, .6, 500, 2200, .1, 'saw'); thump(11.45, .8)                                        # Flash Cannon
-whoosh(11.7, 11.93, .22); thump(11.95, .55); glide(11.95, .2, 520, 180, .1, 'square')          # Ditto: Struggle
-thump(12.3, 1.0)
-glide(12.55, .5, 700, 150, .2, 'tri')                                                          # Ditto faints
-for k, nm in enumerate(['C5', 'E5', 'G5', 'C6']): note(13.05 + k * .09, nm, .15, .22, 'square', .25, d=.12)   # fanfare
-for nm in ('C5', 'E5', 'G5', 'C6'): note(13.45, nm, .9, .09, 'square', .5, d=.5, sustain=.3)
-bell(14.4, .32)                                                                                # recommended move
-for tt in (16.7, 17.4, 18.1): blip(tt, 988, .22)                                               # button highlights
-for k, nm in enumerate(['E6', 'G6', 'B6']): note(18.3 + k * .06, nm, .14, .1, 'sine', d=.08)
-whoosh(19.45, 19.8, .25); blip(19.6, 784, .2); blip(19.68, 1175, .2)                           # Pokedex opens
-blip(21.0, 988, .2)
-thump(22.55, .6); glide(22.3, .25, 400, 900, .1, 'tri')                                        # outro
-for nm in ('A4', 'C5', 'E5', 'A5'): note(22.9, nm, 1.6, .08, 'square', .5, d=.9, sustain=.2)
-bell(23.2, .28)
+# battle: Ditto opens each of 5 rounds, Lucario answers (same schedule as story.html)
+E0, PAIR = 7.95, 1.5
+ES = lambda i: E0 + PAIR * i
+PS = lambda i: ES(i) + .6
+EKIND = ['lunge', 'proj', 'lunge', 'proj', 'lunge']
+PKIND = [('orb', .7), ('lunge', .47), ('calm', .2), ('orb', .7), ('beam', .65)]
+for i in range(5):
+    e = ES(i)
+    if EKIND[i] == 'lunge': whoosh(e, e + .28, .22)
+    else: glide(e, .3, 900, 300, .1, 'sine')
+    thump(e + .3, .55 if EKIND[i] == 'lunge' else .5); glide(e + .3, .2, 520, 180, .1, 'square')   # Ditto hits Lucario
+    p = PS(i); kind, off = PKIND[i]
+    if kind == 'orb': glide(p + .15, .55, 300, 900, .14, 'tri'); thump(p + off, .7)                # Aura Sphere
+    elif kind == 'lunge': glide(p + .05, .15, 200, 600, .15, 'saw'); thump(p + off, .85)           # Close Combat
+    elif kind == 'beam': glide(p + .2, .6, 500, 2200, .1, 'saw'); thump(p + off, .8)               # Flash Cannon
+    else:
+        bell(p + .2, .2); glide(p + .2, .5, 400, 800, .07, 'sine')                                 # Calm Mind
+        for k, nm in enumerate(['C5', 'E5', 'G5']): note(p + .25 + k * .1, nm, .2, .07, 'sine', d=.12)
+LAST = PS(4) + .65; TV = LAST + .75
+thump(LAST + .05, 1.0)
+glide(LAST + .25, .5, 700, 150, .2, 'tri')                                                         # Ditto faints
+for k, nm in enumerate(['C5', 'E5', 'G5', 'C6']): note(TV + k * .09, nm, .15, .22, 'square', .25, d=.12)   # fanfare
+for nm in ('C5', 'E5', 'G5', 'C6'): note(TV + .4, nm, .9, .09, 'square', .5, d=.5, sustain=.3)
+bell(14.4 + D, .32)                                                                                # recommended move
+for tt in (16.7, 17.4, 18.1): blip(tt + D, 988, .22)                                               # button highlights
+for k, nm in enumerate(['E6', 'G6', 'B6']): note(18.3 + D + k * .06, nm, .14, .1, 'sine', d=.08)
+whoosh(19.45 + D, 19.8 + D, .25); blip(19.6 + D, 784, .2); blip(19.68 + D, 1175, .2)               # Pokedex opens
+blip(21.0 + D, 988, .2)
+thump(22.55 + D, .6); glide(22.3 + D, .25, 400, 900, .1, 'tri')                                    # outro
+for nm in ('A4', 'C5', 'E5', 'A5'): note(22.9 + D, nm, 1.6, .08, 'square', .5, d=.9, sustain=.2)
+bell(23.2 + D, .28)
 
 # ---------------------------------------------------------------- master
 buf *= ramp(np.arange(N) / SR, 0, .05) * (1 - ramp(np.arange(N) / SR, DUR - 1.2, DUR))

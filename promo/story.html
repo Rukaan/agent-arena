@@ -198,7 +198,7 @@ let st=''; for(let i=0;i<46;i++){const x=(Math.sin(i*91.7)*.5+.5)*1080,y=(Math.s
 $('stars').innerHTML=st; const stars=[...document.querySelectorAll('.star[data-i]')];
 const TILES=[['assets/133.png','Role\'s default','their own model',90,520],['assets/25.png','Haiku','fast, cheapest',395,520],['assets/448.png','Sonnet','balanced',700,520],['assets/150.png','Opus','deepest thinker',245,870],['assets/493.png','Fable','strongest, priciest',545,870]];
 $('tiles').innerHTML=TILES.map((t,i)=>`<div class="tile" id="tile${i}" style="left:${t[3]}px;top:${t[4]}px"><img src="${t[0]}"><b>${t[1]}</b><small>${t[2]}</small></div>`).join('');
-for(let i=0;i<23;i++){const d=document.createElement('div');d.className='fx';d.id='sp'+i;d.style.cssText='width:8px;height:8px;border-radius:50%;opacity:0';$('fxl').appendChild(d);}
+for(let i=0;i<35;i++){const d=document.createElement('div');d.className='fx';d.id='sp'+i;d.style.cssText='width:8px;height:8px;border-radius:50%;opacity:0';$('fxl').appendChild(d);}
 const orb=document.createElement('div');orb.className='fx';orb.id='orb';orb.style.cssText='width:30px;height:30px;border-radius:50%;opacity:0;margin:-15px 0 0 -15px';$('fxl').appendChild(orb);
 const eorb=document.createElement('div');eorb.className='fx';eorb.id='eorb';eorb.style.cssText='width:26px;height:26px;border-radius:50%;opacity:0;margin:-13px 0 0 -13px';$('fxl').appendChild(eorb);
 const beam=document.createElement('div');beam.className='fx';beam.id='beam';beam.style.cssText='height:16px;border-radius:8px;opacity:0;transform-origin:0 50%';$('fxl').appendChild(beam);
@@ -206,24 +206,36 @@ const flashfx=document.createElement('div');flashfx.className='fx';flashfx.id='s
 $('scene').style.background='linear-gradient(180deg,#ffb066,#ffe6bd 56%,#ebbf74 56%,#c99a4e)';
 
 const PX=77.3,PY=130,EX=246.2,EY=81;   // sprite centres inside the 316 x 196 scene
-const HITS=[[8.75,'#4aa8ff'],[10.05,'#ff7a45'],[11.45,'#d5dde8'],[12.3,'#ffffff']];          // Lucario hits the task
-const EATK=[[9.0,9.3,9.55,'#ff6b6b'],[10.35,10.6,10.85,'#8bd450'],[11.7,11.95,12.15,'#c9a0ff']]; // the task hits back: [start, hit, end, colour]
-const HP=[[7.2,100],[8.75,100],[9.0,78],[10.05,78],[10.3,52],[11.45,52],[11.7,20],[12.3,20],[12.6,0]];
-const PHP=[[0,100],[9.3,100],[9.55,82],[10.6,82],[10.85,62],[11.95,62],[12.15,44]];            // Lucario's own HP
+// ---------- battle script: Ditto opens each round, Lucario answers; 5 rounds, Lucario's 5th move finishes it ----------
+const NT=5,E0=7.95,PAIR=1.5;
+const ES=i=>E0+PAIR*i, PS=i=>ES(i)+.6;                       // start of Ditto's / Lucario's turn i
+const EN=[['Pound','⚠ A test fails: wrong status code','#ff6b6b','lunge'],['Struggle Bug','⚠ Compile error: missing import','#8bd450','proj'],['Tackle','⚠ Merge conflict in LoginController','#ff9a3c','lunge'],['Struggle','⚠ A flaky test shows up','#c9a0ff','proj'],['Giga Impact','⚠ Crash: null password','#ff4b4b','lunge']];
+//  name, skill line, kind, colour, hit offset from turn start, enemy HP after, log line
+const PM=[['Aura Sphere','Reading LoginController.java','orb','#4aa8ff',.7,82,'🔎 Reading LoginController.java'],
+  ['Close Combat','Editing LoginController.java','lunge','#ff7a45',.47,60,'✏️ Editing LoginController.java'],
+  ['Calm Mind','Planning the next change','calm','#c78bff',.2,null,'💭 Planning the next change'],
+  ['Aura Sphere','Scanning for security holes','orb','#4aa8ff',.7,32,'🔎 Scanning for security holes'],
+  ['Flash Cannon','Running the tests','beam','#d5dde8',.65,0,'▶ Running the tests']];
+const PH=i=>PS(i)+PM[i][4];
+const LAST=PH(NT-1),TV=LAST+.75,D=TV-13.05;                  // TV: the task is beaten; everything after it is shifted by D
+const HITS=[];PM.forEach((m,i)=>{if(m[2]!=='calm')HITS.push([PH(i),m[3]]);});
+const EATK=EN.map((e,i)=>[ES(i),ES(i)+.3,ES(i)+.55,e[2],e[3]]);   // [start, hit, end, colour, kind]
+const HP=[[7.2,100]];{let hv=100;PM.forEach((m,i)=>{if(m[5]!==null){const h=PH(i);HP.push([h,hv],[h+.25,m[5]]);hv=m[5];}});}
+const EHP=[86,70,52,46,26];                                    // Lucario's HP after each of Ditto's hits; Calm Mind heals
+const PHP=[[0,100]];{const ev=EATK.map((a,i)=>[a[1],EHP[i],.25]);ev.push([PS(2)+.2,66,.5]);ev.sort((a,b)=>a[0]-b[0]);let pv=100;ev.forEach(([h,v,d])=>{PHP.push([h,pv],[h+d,v]);pv=v;});}
 function curve(A,t){for(let i=0;i<A.length-1;i++){const a=A[i],b=A[i+1];if(t>=a[0]&&t<=b[0])return lerp(a[1],b[1],eio(seg(t,a[0],b[0])));}return t<A[0][0]?A[0][1]:A[A.length-1][1];}
 const hpAt=t=>curve(HP,t);
-const TXT=[[7.3,'Go! Lucario!','▸ starting…'],[8.0,'Lucario used Aura Sphere!','▸ Reading LoginController.java'],
-  [9.0,'Ditto used Pound!','▸ ⚠ A test fails: wrong status code'],[9.6,'Lucario used Close Combat!','▸ Editing LoginController.java'],
-  [10.35,'Ditto used Struggle Bug!','▸ ⚠ Compile error: missing import'],[10.9,'Lucario used Flash Cannon!','▸ Running the tests'],
-  [11.7,'Ditto used Struggle!','▸ ⚠ A flaky test shows up'],[12.3,'It\'s super effective!','▸ ✅ Fix works, tests pass'],
-  [13.15,'The wild Ditto fainted! Lucario gained 1,561 Exp. Points!','▸ login check added; all tests pass']];
-const LOG=[[8.1,'🔎 Reading LoginController.java'],[9.1,'⚠ A test fails, fixing it'],[9.7,'✏️ Editing LoginController.java'],[10.45,'⚠ Compile error, fixing it'],[10.95,'▶ Running the tests'],[11.8,'⚠ A flaky test, re-running'],[12.5,'✅ All tests pass']];
-const CAPS=[[7.3,13.0,'Every agent <b>battles</b> its task'],[13.0,16.3,'Then it <b>recommends</b> your next move'],[16.3,19.4,'Talk · Return · Run'],[19.4,21.9,'Your built-in <b>Pokédex</b>']];
-const NOTES=[[16.7,17.4,'Talk: chat with your agent'],[17.4,18.1,'Return: call it back to its ball'],[18.1,18.9,'Run: flee the battle']];
+const TXT=[[7.3,'Go! Lucario!','▸ starting…']];
+for(let i=0;i<NT;i++)TXT.push([ES(i),`Ditto used ${EN[i][0]}!`,'▸ '+EN[i][1]],[PS(i),`Lucario used ${PM[i][0]}!`,'▸ '+PM[i][1]]);
+TXT.push([LAST+.3,"It's super effective!",'▸ ✅ Fix works, tests pass'],[TV+.1,'The wild Ditto fainted! Lucario gained 1,561 Exp. Points!','▸ login check added; all tests pass']);
+const LOG=[];for(let i=0;i<NT;i++)LOG.push([ES(i)+.1,EN[i][1]],[PS(i)+.1,PM[i][6]]);LOG.push([LAST+.4,'✅ All tests pass']);
+const CAPS=[[7.3,13.0+D,'Every agent <b>battles</b> its task'],[13.0+D,16.3+D,'Then it <b>recommends</b> your next move'],[16.3+D,19.4+D,'Talk · Return · Run'],[19.4+D,21.9+D,'Your built-in <b>Pokédex</b>']];
+const NOTES=[[16.7+D,17.4+D,'Talk: chat with your agent'],[17.4+D,18.1+D,'Return: call it back to its ball'],[18.1+D,18.9+D,'Run: flee the battle']];
 
 function spark(i,x,y,vx,vy,age,life,color,size){const e=$('sp'+i);if(age<0||age>life){e.style.opacity=0;return;}const u=age/life;e.style.opacity=1-u;e.style.background=color;e.style.boxShadow='0 0 8px '+color;const s=size*(1-u*.5);e.style.width=e.style.height=s+'px';e.style.left=(x+vx*eo(u)-s/2)+'px';e.style.top=(y+vy*eo(u)-s/2)+'px';}
 
 function render(t){
+  const u=t-D;                                       // time for everything after the battle
   // background
   stars.forEach((s,i)=>{s.style.opacity=.25+.6*(.5+.5*Math.sin(t*2+i*1.7));});
   $('glow').style.opacity=.7+.3*Math.sin(t*1.5);
@@ -251,10 +263,11 @@ function render(t){
   $('flash').style.opacity=.95*Math.max(seg(t,7.0,7.12)*(1-seg(t,7.12,7.45)), 0);
 
   // ---- battle card
-  const cv=vis(t,7.15,19.75,.35);
+  const cv=vis(t,7.15,19.75+D,.35);
   $('view').style.opacity=cv; $('cap').style.opacity=1;
   const cap=CAPS.find(c=>t>=c[0]&&t<c[1]); const capA=cap?Math.min(seg(t,cap[0],cap[0]+.3),1-seg(t,cap[1]-.3,cap[1])):0;
   $('cap').innerHTML=cap?cap[2]:''; $('cap').style.opacity=capA; $('cap').style.transform=`translateY(${(1-capA)*16}px)`;
+  {const t=u;
   const sc=2.55,x0=(1080-340*sc)/2; const scroll=eio(seg(t,14.3,14.9))*80+eio(seg(t,16.2,16.95))*210;
   $('card').style.transform=`translate(${x0}px,${-scroll*sc}px) scale(${sc})`;
   // sections
@@ -267,61 +280,65 @@ function render(t){
   [['b1',16.7,17.4],['b2',17.4,18.1],['b3',18.1,18.9]].forEach(([id,a,b])=>{const e=$(id),on=t>=a&&t<b,k=on?Math.sin(seg(t,a,b)*Math.PI):0;e.style.transform=`scale(${1+.12*Math.min(1,k*2)})`;e.style.boxShadow=on?`0 0 0 3px #ffcb05,0 0 ${10+10*k}px rgba(255,203,5,.9)`:'none';e.style.opacity=(id==='b2'&&!on)?.55:1;});
   const note=NOTES.find(n=>t>=n[0]&&t<n[1]);$('btnote').textContent=note?note[2]:'';
   $('mvwrap').style.display=showMv?'block':'none';const mo=seg(t,18.3,18.7);$('mvwrap').style.opacity=mo;$('mvwrap').style.transform=`translateY(${(1-eo(mo))*20}px)`;
-  $('mvrec').style.boxShadow=`0 0 ${10+10*pulse}px rgba(255,203,5,${.5+.4*pulse})`;
+  $('mvrec').style.boxShadow=`0 0 ${10+10*pulse}px rgba(255,203,5,${.5+.4*pulse})`;}
 
   // card entrance + state
   const ce=eo(seg(t,7.15,7.7));$('view').style.transform=`translateY(${(1-ce)*60}px)`;
-  const done=t>=13.05; $('card').style.borderColor=done?'#3ecf8e':'#3b7bff';
+  const done=t>=TV; $('card').style.borderColor=done?'#3ecf8e':'#3b7bff';
   // text box
   const ph=[...TXT].reverse().find(p=>t>=p[0]);
   if(ph){const n1=Math.floor((t-ph[0])*60);$('l1').textContent=ph[1].slice(0,Math.max(0,n1));$('l2').textContent=(t-ph[0]>.2)?ph[2]:'';}
   // banner
-  const pill=$('pill');
+  {const t=u;const pill=$('pill');
   if(!done){pill.textContent='Battling…';pill.style.background='#3b7bff';pill.style.fontSize='15px';pill.style.transform='scale(1)';$('when').textContent='just now';$('chip').style.display='none';}
-  else{pill.textContent='Victory!';pill.style.background='#2fbf71';pill.style.fontSize='22px';pill.style.padding='8px 20px';pill.style.transform=`scale(${eb(seg(t,13.05,13.5))})`;$('when').textContent='just now';$('chip').style.display=t>=14.4?'inline-block':'none';$('chip').style.transform=`scale(${1+.08*Math.sin(t*5)})`;}
+  else{pill.textContent='Victory!';pill.style.background='#2fbf71';pill.style.fontSize='22px';pill.style.padding='8px 20px';pill.style.transform=`scale(${eb(seg(t,13.05,13.5))})`;$('when').textContent='just now';$('chip').style.display=t>=14.4?'inline-block':'none';$('chip').style.transform=`scale(${1+.08*Math.sin(t*5)})`;}}
   // sprites
   const bob=Math.sin(t*(done?4.5:6))*(done?-9:-4);let px=0,py=bob;
-  const lu=seg(t,9.7,10.3);if(lu>0&&lu<1){const a=lu<.45?eio(lu/.45):lu<.55?1:1-eio((lu-.55)/.45);px=(EX-PX)*.72*a;py+=(EY-PY)*.72*a;}
-  const tera=done&&t<15.2?`drop-shadow(0 0 ${10+6*Math.sin(t*8)}px #fff) hue-rotate(${(t-13.05)*260}deg) brightness(1.3)`:'none';
+  PM.forEach((m,i)=>{if(m[2]!=='lunge')return;const lu=seg(t,PS(i)+.1,PS(i)+.7);if(lu>0&&lu<1){const a=lu<.45?eio(lu/.45):lu<.55?1:1-eio((lu-.55)/.45);px=(EX-PX)*.72*a;py+=(EY-PY)*.72*a;}});
+  let pc=0;PM.forEach((m,i)=>{if(m[2]==='calm'){const x=seg(t,PS(i)+.1,PS(i)+.8);if(x>0&&x<1)pc=Math.sin(x*Math.PI);}});
+  const tera=done&&u<15.2?`drop-shadow(0 0 ${10+6*Math.sin(t*8)}px #fff) hue-rotate(${(u-13.05)*260}deg) brightness(1.3)`:'none';
   let sx=0,pb=1;for(const [,h] of EATK){const d=t-h;if(d>0&&d<.45){sx-=Math.sin(d*70)*8*(1-d/.45);pb=Math.max(pb,1+1.2*(1-d/.45));}}
-  $('player').style.transform=`translate(${px+sx}px,${py}px)`;$('player').style.filter=tera!=='none'?tera:(pb>1?`brightness(${pb})`:'none');
+  $('player').style.transform=`translate(${px+sx}px,${py}px)`;$('player').style.filter=tera!=='none'?tera:(pb>1?`brightness(${pb})`:(pc>0?`drop-shadow(0 0 ${6+12*pc}px #c78bff) brightness(${1+.25*pc})`:'none'));
   let ex=0,eb2=1;for(const [ht] of HITS){const d=t-ht;if(d>0&&d<.45){ex+=Math.sin(d*70)*9*(1-d/.45);eb2=Math.max(eb2,1+1.4*(1-d/.45));}}
-  let lx=0,ly=0,ls=1;EATK.forEach(([s0,h,e0],i)=>{if(t<s0||t>e0)return;const u=t<h?eio(seg(t,s0,h)):1-eio(seg(t,h,e0));if(i===1){ls+=.16*Math.sin(seg(t,s0,h)*Math.PI);}else{lx+=(PX-EX)*.62*u;ly+=(PY-EY)*.62*u;ls+=.12*u;}});
+  let lx=0,ly=0,ls=1;EATK.forEach(([s0,h,e0,,kind])=>{if(t<s0||t>e0)return;const u=t<h?eio(seg(t,s0,h)):1-eio(seg(t,h,e0));if(kind==='proj'){ls+=.16*Math.sin(seg(t,s0,h)*Math.PI);}else{lx+=(PX-EX)*.62*u;ly+=(PY-EY)*.62*u;ls+=.12*u;}});
   $('enemy').style.zIndex=(lx||ly)?3:2;
-  const fa=seg(t,12.55,13.05);$('enemy').style.transform=`translate(${ex+lx}px,${Math.sin(t*3)*-3+fa*34+ly}px) scale(${(1-fa*.2)*ls})`;$('enemy').style.opacity=1-fa;$('enemy').style.filter=`brightness(${eb2})`;
+  const fa=seg(t,LAST+.2,TV);$('enemy').style.transform=`translate(${ex+lx}px,${Math.sin(t*3)*-3+fa*34+ly}px) scale(${(1-fa*.2)*ls})`;$('enemy').style.opacity=1-fa;$('enemy').style.filter=`brightness(${eb2})`;
   // hp + xp
   $('hp').style.width=hpAt(t)+'%';const hp=hpAt(t);$('hp').style.background=hp>50?'#3ecf8e':hp>20?'#ffcb05':'#ee4b4b';
   $('php').style.width=curve(PHP,t)+'%';{const pv=curve(PHP,t);$('php').style.background=pv>50?'#3ecf8e':pv>20?'#ffcb05':'#ee4b4b';}
-  $('xp').style.width=(20+seg(t,7.2,13.4)*72)+'%';$('lv').textContent=t>=13.4?'Lv.8':'Lv.7';
+  $('xp').style.width=(20+seg(t,7.2,TV+.35)*72)+'%';$('lv').textContent=t>=TV+.35?'Lv.8':'Lv.7';
   // fx: orb
-  const o=$('orb'),ou=seg(t,8.2,8.75);if(ou>0&&ou<1){o.style.opacity=1;o.style.left=lerp(PX,EX,eo(ou))+'px';o.style.top=lerp(PY,EY,eo(ou))+'px';o.style.background='radial-gradient(circle at 35% 35%,#fff,#4aa8ff 55%,transparent 72%)';o.style.boxShadow='0 0 18px #4aa8ff';o.style.transform=`scale(${.5+ou})`;}else o.style.opacity=0;
+  const o=$('orb'),ou=(()=>{let r=0;PM.forEach((m,i)=>{if(m[2]==='orb'){const x=seg(t,PS(i)+.15,PS(i)+.7);if(x>0&&x<1)r=x;}});return r;})();if(ou>0&&ou<1){o.style.opacity=1;o.style.left=lerp(PX,EX,eo(ou))+'px';o.style.top=lerp(PY,EY,eo(ou))+'px';o.style.background='radial-gradient(circle at 35% 35%,#fff,#4aa8ff 55%,transparent 72%)';o.style.boxShadow='0 0 18px #4aa8ff';o.style.transform=`scale(${.5+ou})`;}else o.style.opacity=0;
+  PM.forEach((m,i)=>{if(m[2]!=='calm')return;for(let j=0;j<6;j++)spark(29+j,PX+(j-2.5)*12,PY+22,0,-62,t-(PS(i)+.15)-j*.07,.7,m[3],8);});
   // fx: the task's own projectile (Struggle Bug)
-  const eo2=$('eorb'),eu=seg(t,EATK[1][0],EATK[1][1]);if(eu>0&&eu<1){eo2.style.opacity=1;eo2.style.left=lerp(EX,PX,eo(eu))+'px';eo2.style.top=lerp(EY,PY,eo(eu))+'px';eo2.style.background='radial-gradient(circle at 35% 35%,#fff,#8bd450 55%,transparent 72%)';eo2.style.boxShadow='0 0 16px #8bd450';eo2.style.transform=`scale(${.6+eu*.8})`;}else eo2.style.opacity=0;
+  const eo2=$('eorb');let eu=0,ecol='#8bd450';EATK.forEach(a=>{if(a[4]==='proj'){const x=seg(t,a[0],a[1]);if(x>0&&x<1){eu=x;ecol=a[3];}}});if(eu>0){eo2.style.opacity=1;eo2.style.left=lerp(EX,PX,eo(eu))+'px';eo2.style.top=lerp(EY,PY,eo(eu))+'px';eo2.style.background=`radial-gradient(circle at 35% 35%,#fff,${ecol} 55%,transparent 72%)`;eo2.style.boxShadow=`0 0 16px ${ecol}`;eo2.style.transform=`scale(${.6+eu*.8})`;}else eo2.style.opacity=0;
   // fx: beam
-  const bm=$('beam'),bu=seg(t,11.0,11.62);if(bu>0&&bu<1){const dx=EX-PX,dy=EY-PY,len=Math.hypot(dx,dy),ang=Math.atan2(dy,dx),k=bu<.35?bu/.35:1,fade=bu>.8?1-(bu-.8)/.2:1;bm.style.opacity=fade;bm.style.left=PX+'px';bm.style.top=(PY-8)+'px';bm.style.width=len+'px';bm.style.background='linear-gradient(90deg,transparent,#d5dde8 20%,#fff 60%,#d5dde8)';bm.style.boxShadow='0 0 14px #d5dde8';bm.style.transform=`rotate(${ang}rad) scaleX(${k})`;}else bm.style.opacity=0;
+  const bm=$('beam'),bu=(()=>{let r=0;PM.forEach((m,i)=>{if(m[2]==='beam'){const x=seg(t,PS(i)+.2,PS(i)+.82);if(x>0&&x<1)r=x;}});return r;})();if(bu>0&&bu<1){const dx=EX-PX,dy=EY-PY,len=Math.hypot(dx,dy),ang=Math.atan2(dy,dx),k=bu<.35?bu/.35:1,fade=bu>.8?1-(bu-.8)/.2:1;bm.style.opacity=fade;bm.style.left=PX+'px';bm.style.top=(PY-8)+'px';bm.style.width=len+'px';bm.style.background='linear-gradient(90deg,transparent,#d5dde8 20%,#fff 60%,#d5dde8)';bm.style.boxShadow='0 0 14px #d5dde8';bm.style.transform=`rotate(${ang}rad) scaleX(${k})`;}else bm.style.opacity=0;
   // fx: hit sparks (4 hits x ~3 sparks) + victory burst
   let si=0;for(const [ht,col] of HITS){for(let j=0;j<3&&si<12;j++,si++){const a=(j/3)*Math.PI*2+ht;spark(si,EX,EY,Math.cos(a)*48,Math.sin(a)*48,t-ht,.5,col,9);}}
-  for(let j=0;j<2;j++){const i=12+j,a=j*Math.PI+1;spark(i,PX,PY,Math.cos(a)*70,Math.sin(a)*70-20,t-13.05,.8,'#ffe27a',11);}
+  for(let j=0;j<2;j++){const i=12+j,a=j*Math.PI+1;spark(i,PX,PY,Math.cos(a)*70,Math.sin(a)*70-20,t-TV,.8,'#ffe27a',11);}
   EATK.forEach(([,h,,col],i)=>{for(let j=0;j<3;j++){const a=(j/3)*Math.PI*2+h*2;spark(14+i*3+j,PX,PY,Math.cos(a)*44,Math.sin(a)*44,t-h,.5,col,9);}});
   const fl=$('sflash');let fo=0,fc='#fff';for(const [ht] of HITS){const d=t-ht;if(d>0&&d<.22)fo=Math.max(fo,.28*(1-d/.22));}
   for(const [,h,,col] of EATK){const d=t-h;if(d>0&&d<.22){const v=.34*(1-d/.22);if(v>fo){fo=v;fc=col;}}}
   fl.style.opacity=fo;fl.style.background=fc;
   // log panel (below the card during the battle)
-  $('log').style.opacity=cv*vis(t,7.9,13.6,.35);
-  $('log').innerHTML='<div class="h">What it is doing</div>'+LOG.filter(l=>t>=l[0]).map(l=>`<div class="ln">${l[1]}</div>`).join('');
+  $('log').style.opacity=cv*vis(t,7.9,TV+.55,.35);
+  $('log').innerHTML='<div class="h">What it is doing</div>'+LOG.filter(l=>t>=l[0]).slice(-6).map(l=>`<div class="ln">${l[1]}</div>`).join('');
 
   // ---- scene 6 pokedex
+  {const t=u;
   $('s6').style.opacity=vis(t,19.45,22.0,.3);
   const du=seg(t,19.5,20.1);$('dex').style.transform=`scale(${2.2*eb(du)}) rotate(${(1-eo(du))*-5}deg)`;
   const pg=t<21.0?0:1;$('d1').style.background=pg===0?'#ffd84a':'#7f1a1a';$('d2').style.background=pg===1?'#ffd84a':'#7f1a1a';
   if(pg===0){$('dexno').textContent='No.001 · Who is who';$('dexbody').innerHTML='<p>Your Pokémon is the <b>agent</b>. Its <b>model</b> decides which Pokémon it is.</p><div class="mini">'+[['25','Pikachu','Haiku'],['448','Lucario','Sonnet'],['150','Mewtwo','Opus'],['493','Arceus','Fable'],['133','Eevee','default']].map(a=>`<div><img src="assets/${a[0]}.png"><span><b>${a[1]}</b>${a[2]}</span></div>`).join('')+'</div>';}
-  else{$('dexno').textContent='No.002 · Roles';$('dexbody').innerHTML='<ul><li><b>Coder</b>: writes and changes code</li><li><b>Scout</b>: explores, read-only</li><li><b>Judge</b>: reviews for bugs</li><li><b>Medic</b>: writes tests</li><li><b>Pilot</b>: works in Chrome</li></ul>';}
+  else{$('dexno').textContent='No.002 · Roles';$('dexbody').innerHTML='<ul><li><b>Coder</b>: writes and changes code</li><li><b>Scout</b>: explores, read-only</li><li><b>Judge</b>: reviews for bugs</li><li><b>Medic</b>: writes tests</li><li><b>Pilot</b>: works in Chrome</li></ul>';}}
 
   // ---- scene 7 outro
+  {const t=u;
   $('s7').style.opacity=seg(t,21.9,22.3);
   const d7=eo(seg(t,21.95,22.6));$('ball7').style.transform=`translateY(${(1-d7)*-300}px) rotate(${(1-d7)*-360+Math.sin(t*4)*4}deg)`;
   $('title7').style.opacity=seg(t,22.3,22.6);$('title7').style.transform=`scale(${.7+.3*eb(seg(t,22.3,22.9))})`;
-  $('sub7').style.opacity=seg(t,22.8,23.15);$('chips7').style.opacity=seg(t,23.2,23.5);
+  $('sub7').style.opacity=seg(t,22.8,23.15);$('chips7').style.opacity=seg(t,23.2,23.5);}
 }
 window.render=render;
 window.__ready=Promise.all([...document.images].map(i=>i.decode().catch(()=>{}))).then(()=>true);
